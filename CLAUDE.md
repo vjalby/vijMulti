@@ -72,6 +72,14 @@ All three are registered in `jamovi/0000.yaml` (`ns: vijMulti`, `menuGroup: vijM
 `greenacre`, `gpa` — only the subset actually referenced by these three analyses' `.r.yaml` files,
 trimmed down from vijPlots' full reference list).
 
+PCA's KMO & Bartlett's Test table deliberately cites nothing (decided 2026-11-28). psych, which
+used to compute both tests and was cited for them, was dropped in `c3d8cfe`: `.kmo()`/`.bartlett()`
+now compute them in `principal.b.R`, so citing psych again would be wrong. jmv's own PCA cites only
+psych (the package that computes its tests), not Kaiser (1974) or Bartlett (1951), and vijMulti
+follows that practice; the PCA keeps `greenacre` (method) and `gpa` (rotations). An audit finding
+"KMO/Bartlett not cited" is known and declined: don't reopen it, nor add a PCA method reference
+(e.g. Jolliffe & Cadima 2016) to balance it.
+
 ### Shared utilities (`R/utils.R`)
 
 Copied from vijPlots (see the end of this section), all prefixed `vij*`: `vijColorScale()`/`vijColorPalette()`/`vijColorPaletteNlevels()`/
@@ -96,7 +104,7 @@ versions) — the same mechanism as vijPlots' `piechart`/`barplot` hidden labels
 Since 2026-11-22, `R/utils.R` and `tests/testthat/test-utils.R` are **exact copies** of vijPlots'
 (edited there, copied here; vijPlots' `build.R` checks they are identical): don't edit them here
 alone. Some of their helpers are unused here (`vijVar()`, `vijOneColorOfPalette()`,
-`vijFormatCount()`, `vijPlotTheme()`, `vijFontFamily()`, `lastColor` of `vijColorScale()`): keep them. The vijPlots-only helpers
+`vijFormatCount()`, `lastColor` of `vijColorScale()`): keep them. The vijPlots-only helpers
 (`vijGridLines()`, `vijHideAxis()`, `vijNudgePosition()`) are in vijPlots' `R/utilsPlots.R`, not copied.
 
 ### No theme or font options (removed in 1.2.1)
@@ -104,8 +112,9 @@ alone. Some of their helpers are unused here (`vijVar()`, `vijOneColorOfPalette(
 `plotTheme`/`fontFamily` options and a "Theme" UI section, ported from vijPlots, shipped in 1.2.0
 and were removed in 1.2.1 (2026-11-23) because the jamovi team did not want them: plots follow
 jamovi's own theme (`ggtheme`) again, and text layers have no `family =`. Don't re-add them. The
-removal restored the analyses' files as they were before the port (`6ae7ded`); `vijPlotTheme()`/
-`vijFontFamily()` stay in the shared `R/utils.R` (and its tests), unused here.
+removal restored the analyses' files as they were before the port (`6ae7ded`). The helpers
+`vijPlotTheme()`/`vijFontFamily()` and their tests were then removed from the shared `R/utils.R` in
+vijPlots too, and the copy synced here (`a4d7522`): don't restore them.
 
 ### CA/MCA backends (`ca` package)
 
