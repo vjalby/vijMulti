@@ -1,0 +1,50 @@
+# vijMulti
+
+vijMulti provides the classic multivariate data analyses, in the **Analyses**
+tab of jamovi, under **vijMulti**. Each one summarises a table with many
+columns in a few dimensions, and draws maps of the variables, the categories or
+the observations.
+
+## Which analysis to choose?
+
+- [Principal Component Analysis](principal.md) — for several **continuous**
+  variables (measurements, scores, ratings). It shows how the variables are
+  correlated and how the observations differ.
+- [Correspondence Analysis](corresp.md) — for **two categorical** variables, or
+  a contingency table. It shows which rows and columns are associated.
+- [Multiple Correspondence Analysis](multcorresp.md) — for **three or more
+  categorical** variables, such as the answers to a questionnaire. It shows
+  which categories go together and how the observations differ.
+
+## Good to know
+
+- The analyses describe the data: they have no model to test, and no p-value
+  apart from the tests of the PCA and the CA. They are useful before a model,
+  to see the structure of the data.
+- The **dimensions** (components) are sorted by importance: the first one
+  summarises the largest share of the variance (PCA) or of the inertia (CA,
+  MCA). The plots show two of them, chosen with **X-Axis** and **Y-Axis**.
+- A point is only well represented on a plot if its quality (**Extraction**,
+  **QLT** or **Cos²** in the tables) is high: check it before interpreting the
+  position of a point. With more than two dimensions, **Extraction** and
+  **QLT** cover all of them, not only the two shown.
+- The direction of a dimension is arbitrary: another program may reverse it,
+  changing the sign of all the coordinates on it. The interpretation is the
+  same.
+- Observations with a missing value in one of the analysed variables are left
+  out.
+- The settings of the plots (colors, legend, axis and plot titles) are
+  described in [Colors and titles](topics/appearance.md).
+
+## Example data
+
+The examples use the datasets provided with the module: open **Data Library**,
+then **vijMulti**.
+
+- `Iris` — four measurements of 150 iris flowers of three species, for the
+  Principal Component Analysis.
+- `Smoking (observation table)` and `Smoking (contingency table)` — the smoking
+  habits of the staff groups of a company, with one row per combination or as a
+  contingency table, for the Correspondence Analysis.
+- `Cars` — the car and the household of 339 people, for the Multiple
+  Correspondence Analysis.

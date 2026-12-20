@@ -1,3 +1,7 @@
+# vijMulti 1.2.2 (unreleased)
+* Help pages for the three analyses, shown in the help panel of jamovi 29 (where the help text no longer appears in the results)
+* Smoking (contingency table) dataset: fixed a count (Senior Managers, No Alcohol: 0, as in the observation table) and renamed "Nationwide" to "Nationwide Average"
+
 # vijMulti 1.2.1 (2026-11-25)
 * Add jamovi menu icon (menuIcons) following jamovi's new module icon procedure
 * Removed the "Theme" section (plot theme and font family) added in 1.2.0: plots follow jamovi's theme again

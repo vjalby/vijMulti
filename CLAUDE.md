@@ -80,6 +80,31 @@ follows that practice; the PCA keeps `greenacre` (method) and `gpa` (rotations).
 "KMO/Bartlett not cited" is known and declined: don't reopen it, nor add a PCA method reference
 (e.g. Jolliffe & Cadima 2016) to balance it.
 
+### Help pages (jamovi 29)
+
+jamovi 29's "?" panel shows the Markdown files of `jamovi/docs/` (nothing to declare in the YAML; jmvtools
+29.0+ copies the folder into the `.jmo`). Written 2026-12-20:
+`index.md` (the module's "Overview"), `principal.md`, `corresp.md`, `multcorresp.md` (named after the
+analysis' `name`) and `topics/appearance.md` (palette, legend/axis/plot titles, linked from the three pages).
+Model and panel constraints: `../vijPlots/jamovi/docs/` and the "Help pages" section of `../vijPlots/CLAUDE.md`
+(jmv's outline Overview / When to use it / Options / Results / Example / References, 4-10 KB, about 80
+columns, lists rather than tables, no images, `#anchor` links do nothing, references: theory, then packages).
+The list of the panel follows the order of `0000.yaml` and shows each `title`.
+
+- `vijHelpMessage()` (shared `R/utils.R`) returns at once on jamovi 29+ (`packageVersion("jmv") >= "29"`): the
+  pages are the only help there. On jamovi 2.7/28 the `.showHelpMessage()` texts stay, so **an option added,
+  renamed or changed means updating both its page and the message (and `fr.po`)**.
+- The "Example" figures come from real outputs on the bundled data sets (Iris with Species as Group; Smoking
+  (contingency table) with supplementary row 6 and columns 5,6; Cars with Origin, Size, Type and Marital as
+  supplementary): recompute them if the computations or the data sets change.
+- The PCA page cites Jolliffe (2002), Greenacre (2010), and Kaiser (1974) and Bartlett (1951) for KMO and
+  Bartlett's test, as jmv's `pca.md` does (decided 2026-12-20; Gabriel 1971 and Kaiser 1958 dropped as
+  redundant). This is the help page: the decision on the KMO & Bartlett table (no reference) stands.
+- "Rotate eigenvectors" (Stata's way) gives correlated components (scores covariance T'ΛT; −0.32 on Iris
+  with Varimax) and loadings that aren't correlations (can exceed 1), although Stata's manual says orthogonal
+  rotations keep components uncorrelated. Documented in the help page only, no note in the results:
+  the user's choice (2026-12-20), advanced options are for users who read the help. Don't add one.
+
 ### Shared utilities (`R/utils.R`)
 
 Copied from vijPlots (see the end of this section), all prefixed `vij*`: `vijColorScale()`/`vijColorPalette()`/`vijColorPaletteNlevels()`/
@@ -251,8 +276,10 @@ the dev library; `expect_plot_snapshot()` skips when it is missing. Don't add it
 
 `jamovi/icons/vijMulti.svg`, declared in `jamovi/0000.yaml` as `menuIcons: {vijMulti: icons/vijMulti.svg}`
 (jamovi's module menu-icon procedure, 2026-11; the key must match the analyses' `menuGroup`
-exactly). Ignored by current jamovi/compiler until support ships; `jmvtools::prepare()` keeps the
-key (compiler 0.3.5 round-trips unknown top-level keys of `0000.yaml`). Follows jamovi's
+exactly). jamovi (28.21+) serves the file relative to the *installed* module's root
+(`<modules>/vijMulti/icons/vijMulti.svg`). jmvtools 29.x copies `jamovi/icons/` into the .jmo
+(checked with 29.3 on 2026-12-21: present in `vijMulti_1.2.2.jmo`, shown in jamovi 29's ribbon);
+older jmvtools (28.17) didn't, so the icon was missing. Follows jamovi's
 guidelines: viewBox `0 0 74 44`, palette grey `#9F9F9F` / blue `#6B9DE8` / orange `#E6AC40` /
 white fill, strokes 2–3, plain SVG with no editor metadata. Motif: a factorial map/biplot (two
 axes, two orange variable vectors, five white-filled blue observation points), the 2D map all
