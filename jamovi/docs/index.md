@@ -42,9 +42,13 @@ The examples use the datasets provided with the module: open **Data Library**,
 then **vijMulti**.
 
 - `Iris` — four measurements of 150 iris flowers of three species, for the
-  Principal Component Analysis.
+  Principal Component Analysis. Collected by E. Anderson (1935) and published
+  by R. A. Fisher (1936).
 - `Smoking (observation table)` and `Smoking (contingency table)` — the smoking
-  habits of the staff groups of a company, with one row per combination or as a
-  contingency table, for the Correspondence Analysis.
+  habits of the staff groups of a fictional company, with one row per
+  combination or as a contingency table, for the Correspondence Analysis. The
+  data come from M. Greenacre, *Theory and Applications of Correspondence
+  Analysis* (1984, Table 3.5).
 - `Cars` — the car and the household of 339 people, for the Multiple
-  Correspondence Analysis.
+  Correspondence Analysis. From the documentation of SAS/STAT (*The CORRESP
+  Procedure*, first example).

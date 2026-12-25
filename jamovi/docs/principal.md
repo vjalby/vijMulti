@@ -146,8 +146,8 @@ standardized variables, is a rough rule that often keeps too many.
   zero. With a large sample, even weak correlations make it significant.
 - **Kaiser-Meyer-Olkin (MSA)** compares the correlations with the partial
   correlations, from 0 to 1: the higher, the more the variables share. Kaiser
-  calls a value in the 0.90s marvelous, 0.80s meritorious, 0.70s middling,
-  0.60s mediocre, 0.50s miserable, and below 0.5 unacceptable.
+  and Rice call a value in the 0.90s marvelous, 0.80s meritorious, 0.70s
+  middling, 0.60s mediocre, 0.50s miserable, and below 0.5 unacceptable.
 
 They cannot be computed when a variable is an exact combination of others.
 
@@ -213,8 +213,8 @@ almost exclusively on the second component (0.98, against -0.14 on the first).
   in factor analysis. *Biometrika, 38*(3/4), 337–344.
 - Greenacre, M. (2010). *Biplots in Practice*. Fundación BBVA.
 - Jolliffe, I. T. (2002). *Principal Component Analysis* (2nd ed.). Springer.
-- Kaiser, H. F. (1974). An index of factorial simplicity. *Psychometrika,
-  39*(1), 31–36.
+- Kaiser, H. F., & Rice, J. (1974). Little Jiffy, Mark IV. *Educational and
+  Psychological Measurement, 34*(1), 111–117.
 
 The components are computed with R's `prcomp` function, the rotations with the
 GPArotation package. The plots are drawn with ggplot2 and ggrepel.

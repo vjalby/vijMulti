@@ -187,10 +187,8 @@ into **Counts (optional)**. Use the same supplementary row (`6`) and columns
 
 ## References
 
-- Benzécri, J.-P. (1973). *L'analyse des données: Tome 2. L'analyse des
+- Benzécri, J.-P. (Ed.). (1973). *L'analyse des données: Tome 2. L'analyse des
   correspondances*. Dunod.
-- Greenacre, M. (1984). *Theory and Applications of Correspondence Analysis*.
-  Academic Press.
 - Greenacre, M. (2017). *Correspondence Analysis in Practice* (3rd ed.).
   Chapman & Hall/CRC.
 

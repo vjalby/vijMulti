@@ -201,13 +201,13 @@ correction and 80.9% with the Greenacre correction: three dimensions are kept.
 ## References
 
 - Benzécri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse d'un
-  questionnaire. *Les Cahiers de l'Analyse des Données, 4*(3), 377–378.
+  questionnaire, addendum et erratum à [BIN. MULT.]. *Les Cahiers de l'Analyse
+  des Données, 4*(3), 377–378.
 - Greenacre, M. (2006). From simple to multiple correspondence analysis. In M.
   Greenacre & J. Blasius (Eds.), *Multiple Correspondence Analysis and Related
   Methods* (pp. 41–76). Chapman & Hall/CRC.
 - Greenacre, M. (2017). *Correspondence Analysis in Practice* (3rd ed.).
   Chapman & Hall/CRC.
-- Le Roux, B., & Rouanet, H. (2010). *Multiple Correspondence Analysis*. Sage.
 
 The analysis is computed with the ca package. The plots are drawn with
 ggplot2 and ggrepel.

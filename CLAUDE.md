@@ -97,9 +97,10 @@ The list of the panel follows the order of `0000.yaml` and shows each `title`.
 - The "Example" figures come from real outputs on the bundled data sets (Iris with Species as Group; Smoking
   (contingency table) with supplementary row 6 and columns 5,6; Cars with Origin, Size, Type and Marital as
   supplementary): recompute them if the computations or the data sets change.
-- The PCA page cites Jolliffe (2002), Greenacre (2010), and Kaiser (1974) and Bartlett (1951) for KMO and
-  Bartlett's test, as jmv's `pca.md` does (decided 2026-12-20; Gabriel 1971 and Kaiser 1958 dropped as
-  redundant). This is the help page: the decision on the KMO & Bartlett table (no reference) stands.
+- The PCA page cites Jolliffe (2002), Greenacre (2010), and Kaiser & Rice (1974) and Bartlett (1951) for KMO
+  and Bartlett's test (decided 2026-12-20; Gabriel 1971 and Kaiser 1958 dropped as redundant). Not Kaiser
+  (1974), "An index of factorial simplicity", a common miscitation for the KMO, also in jmv's `pca.md`
+  (corrected 2026-12-25). This is the help page: the decision on the KMO & Bartlett table (no reference) stands.
 - "Rotate eigenvectors" (Stata's way) gives correlated components (scores covariance T'ΛT; −0.32 on Iris
   with Varimax) and loadings that aren't correlations (can exceed 1), although Stata's manual says orthogonal
   rotations keep components uncorrelated. Documented in the help page only, no note in the results:
