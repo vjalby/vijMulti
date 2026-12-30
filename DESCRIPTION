@@ -5,8 +5,9 @@ Version: 1.3.0.0
 Author: Vincent Jalby
 Maintainer: Vincent Jalby <vincent.jalby@unilim.fr>
 Description: Main classic multivariate data analyses (Principal Component
-    Analysis, Correspondence Analysis and Multiple Correspondence Analysis),
-    built with ggplot2 and offering extensive customization options.
+    Analysis, Correspondence Analysis, Multiple Correspondence Analysis and
+    Canonical Discriminant Analysis), built with ggplot2 and offering
+    extensive customization options.
 License: GPL (>=3)
 Encoding: UTF-8
 LazyData: true

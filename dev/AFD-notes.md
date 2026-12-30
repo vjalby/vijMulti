@@ -194,9 +194,11 @@ Les observations sans groupe sont projetées sur la carte, sans entrer dans le m
   Ne pas passer à `'auto'` : jamovi duplique les lignes et la copie de la ligne 1 s'appelle « 11 », donc
   l'enregistrement écrirait dans la vraie ligne 11 ; et des poids de sondage fausseraient les tests.
 - 50 000 observations : moins de 2 s.
-- Pas de test de normalité (30/12/2026) : l'aide renvoie à Descriptives avec « Split by ». Ne pas renvoyer à celui
-  de MANCOVA, qui porte sur toutes les observations sans tenir compte des groupes. Idée pour plus tard : Q-Q plot
-  des D² intragroupes.
+- Pas de test de normalité (30/12/2026), et l'aide ne renvoie plus à Descriptives, qui ne vérifie que chaque variable
+  séparément. Ne pas renvoyer non plus à la MANCOVA de jamovi : son test (mvnormtest) et son Q-Q plot portent sur les
+  données brutes, sans tenir compte des groupes, et le test rejette trop souvent (45 % au seuil de 5 % pour un groupe de
+  50 et 4 variables normales, simulé). Idée pour plus tard : Q-Q plot des distances de Mahalanobis de chaque
+  observation à son groupe.
 
 ### Écart temporaire avec vijPlots (30/12/2026)
 

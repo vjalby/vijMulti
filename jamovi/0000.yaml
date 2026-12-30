@@ -12,8 +12,9 @@ type: R
 description: >-
   <p><strong>Main classic multivariate data analyses</strong>:</p> <ul>
   <li>Principal Component Analysis (PCA)</li> <li>Correspondence Analysis
-  (CA)</li> <li>Multiple Correspondence Analysis (MCA)</li> </ul> <p>The module
-  is available in the <strong>Analyses</strong> tab.</p> <p>Project source (and
+  (CA)</li> <li>Multiple Correspondence Analysis (MCA)</li> <li>Canonical
+  Discriminant Analysis (CDA)</li> </ul> <p>The module is available in
+  the <strong>Analyses</strong> tab.</p> <p>Project source (and
   changelog) is available at <a href="https://github.com/vjalby/vijMulti"
   target="_blank">Github</a>.</p>
 menuIcons:

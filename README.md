@@ -5,6 +5,7 @@ A [jamovi](https://www.jamovi.org) module offering the **main classic multivaria
 - Principal Component Analysis
 - Correspondence Analysis
 - Multiple Correspondence Analysis
+- Canonical Discriminant Analysis
 
 The module is available in the **Analyses** tab.
 
@@ -38,6 +39,7 @@ See [NEWS.md](NEWS.md) for the full changelog.
 - Bernaards, C., Gilbert, P., Jennrich, R. (2026), GPArotation: Gradient Projection Factor Rotation. R package version 2026.4.1, <https://cran.r-project.org/package=GPArotation>
 - Greenacre, M. (2010), Biplots in Practice, Fundación BBVA. <https://www.fbbva.es/en/publicaciones/biplots-in-practice-7/>
 - Greenacre, M., Nenadic, O., Friendly, M.(2026), ca: Simple, Multiple and Joint Correspondence Analysis. R package version 0.72, <https://cran.r-project.org/package=ca>
+- Venables, W. N., Ripley, B. D. (2002), Modern Applied Statistics with S, Fourth edition, Springer. <https://www.stats.ox.ac.uk/pub/MASS4/>
 - Engler, J.B. (2026). tidyplots: Tidy Plots for Scientific Papers, <https://tidyplots.org>
 - Nan Xiao (2026). ggsci: Scientific Journal and Sci-Fi Themed Color Palettes, <https://nanx.me/ggsci/>
 - IBM. Carbon Design System — Color palettes. <https://carbondesignsystem.com/data-visualization/color-palettes/>
