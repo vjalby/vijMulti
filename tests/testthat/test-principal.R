@@ -342,3 +342,23 @@ test_that("principal: a weak but real dimension is not taken for a null one", {
     expect_identical(eigen[3], 0)
     expect_true(all(is.finite(r$obsPlot$state$obsData$y)))
 })
+
+test_that("principal: the axis titles follow the decimal symbol of jamovi", {
+    r <- vijMulti::principal(
+        data = testData,
+        vars = c("Sepal_Length", "Sepal_Width", "Petal_Length", "Petal_Width"),
+        labelVar = NULL,
+        groupVar = NULL,
+        showVarPlot = TRUE,
+        showObsPlot = TRUE,
+        showBiplot = TRUE
+    )
+    # As jamovi does: OutDec is set while drawing, not during .run()
+    outDec <- options(OutDec = ",")
+    on.exit(options(outDec))
+    for (image in list(r$varPlot, r$obsPlot, r$biPlot)) {
+        plot <- suppressMessages(image$plot$fun())
+        expect_match(plot$labels$x, "73\\s?%")
+        expect_match(plot$labels$y, "22,9\\s?%")
+    }
+})

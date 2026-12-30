@@ -185,8 +185,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             yaxis <- self$options$yaxis
             eigenSum <- sum(res$eigenvalues)
             propIn <- round(100 * res$SSL / eigenSum, 1)
-            dim1name <- jmvcore::format(.("Component {n} ({perc} %)"), n = xaxis, perc = propIn[xaxis])
-            dim2name <- jmvcore::format(.("Component {n} ({perc} %)"), n = yaxis, perc = propIn[yaxis])
+            axisPerc <- propIn[c(xaxis, yaxis)]
             subtitle <- if (res$rotation != "none") res$rotationStr else NULL
 
             if (self$options$showScreePlot) {
@@ -197,8 +196,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 varplot <- self$results$varPlot
                 varplot$setState(list(
                     varData = buildVarData(if (self$options$stdLoadings) res$stdLoadings else res$loadings, xaxis, yaxis),
-                    dim1name = dim1name,
-                    dim2name = dim2name,
+                    axisPerc = axisPerc,
                     subtitle = subtitle
                 ))
             }
@@ -207,8 +205,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 obsplot$setState(list(
                     obsData = buildObsData(if (self$options$stdScores) res$stdScores else res$scores, xaxis, yaxis),
                     groupVarName = groupVarName,
-                    dim1name = dim1name,
-                    dim2name = dim2name,
+                    axisPerc = axisPerc,
                     subtitle = subtitle
                 ))
             }
@@ -221,8 +218,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                     varData = buildVarData(biplotLoadings, xaxis, yaxis),
                     obsData = buildObsData(if (self$options$biplotType == "covPlot") res$stdScores else res$scores, xaxis, yaxis),
                     groupVarName = groupVarName,
-                    dim1name = dim1name,
-                    dim2name = dim2name,
+                    axisPerc = axisPerc,
                     subtitle = subtitle
                 ))
             }
@@ -269,8 +265,9 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (is.null(res))
                 return(FALSE)
 
-            dim1name <- res$dim1name
-            dim2name <- res$dim2name
+            # Written here and not in .run(): jamovi sets the decimal symbol (OutDec) only while drawing
+            dim1name <- jmvcore::format(.("Component {n} ({perc} %)"), n = self$options$xaxis, perc = res$axisPerc[1])
+            dim2name <- jmvcore::format(.("Component {n} ({perc} %)"), n = self$options$yaxis, perc = res$axisPerc[2])
             type <- self$options$biplotType
 
             plot <- ggplot2::ggplot()
