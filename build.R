@@ -12,6 +12,10 @@ jmvtools::create('vijMulti') # Module Name
 jmvtools::addAnalysis(name='corresp', title='Correspondence Analysis')
 jmvtools::addAnalysis(name='principal', title='Principal Component Analysis')
 jmvtools::addAnalysis(name='multcorresp', title='Multiple Correspondence Analysis')
+# New analysis
+jmvtools::addAnalysis(name='discrim', title='Canonical Discriminant Analysis')
+
+
 
 # Install module
 

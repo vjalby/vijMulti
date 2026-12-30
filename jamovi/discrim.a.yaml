@@ -1,0 +1,100 @@
+---
+name:  discrim
+title: Canonical Discriminant Analysis
+menuGroup: vijMulti
+menuSubgroup: Multivariate
+version: '1.0.0'
+jas: '1.2'
+
+options:
+    - name: data
+      type: Data
+
+    - name: groupVar
+      title: Grouping Variable
+      type: Variable
+      suggested:
+        - nominal
+        - ordinal
+      permitted:
+        - factor
+
+    - name: vars
+      title: Discriminating Variables
+      type: Variables
+      suggested:
+        - ordinal
+        - continuous
+      permitted:
+        - numeric
+
+    - name: descAsVarName
+      title: Variable descriptions as names
+      type: Bool
+      default: false
+
+    - name: showCases
+      title: Case summary
+      type: Bool
+      default: true
+
+    - name: showGroupStats
+      title: Group statistics
+      type: Bool
+      default: false
+
+    - name: showGroupMeansTest
+      title: Equality of group means
+      type: Bool
+      default: false
+
+    - name: showCorrelations
+      title: Correlations
+      type: Bool
+      default: false
+
+    - name: showCovariances
+      title: Covariances
+      type: Bool
+      default: false
+
+    - name: showGroupCovariances
+      title: Group covariances
+      type: Bool
+      default: false
+
+    - name: showEigenvalues
+      title: Eigenvalues
+      type: Bool
+      default: true
+
+    - name: showWilks
+      title: Wilks' Lambda
+      type: Bool
+      default: true
+
+    - name: showStdCoef
+      title: Standardized
+      type: Bool
+      default: true
+
+    - name: showRawCoef
+      title: Raw
+      type: Bool
+      default: false
+
+    - name: showTotalCor
+      title: Total
+      type: Bool
+      default: true
+
+    - name: showWithinCor
+      title: Within-group
+      type: Bool
+      default: false
+
+    - name: showCentroids
+      title: Group centroids
+      type: Bool
+      default: true
+...

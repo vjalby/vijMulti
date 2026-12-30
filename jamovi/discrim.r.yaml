@@ -1,0 +1,285 @@
+---
+name:  discrim
+title: Canonical Discriminant Analysis
+jrs:   '1.1'
+
+items:
+    - name: casesTable
+      title: Case Summary
+      type: Table
+      visible: (showCases)
+      rows: 0
+      clearWith:
+        - vars
+        - groupVar
+        - descAsVarName
+      columns:
+        - name: cases
+          title: ""
+          type: text
+        - name: n
+          title: N
+          type: integer
+        - name: pct
+          title: '%'
+          type: number
+          format: pc
+
+    - name: descriptives
+      title: Descriptives
+      type: Group
+      items:
+        - name: groupStatsTable
+          title: Group Statistics
+          type: Table
+          visible: (showGroupStats)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: var
+              title: ""
+              type: text
+              combineBelow: true
+            - name: group
+              title: Group
+              type: text
+            - name: n
+              title: N
+              type: integer
+            - name: mean
+              title: Mean
+              type: number
+            - name: sd
+              title: SD
+              type: number
+
+        - name: groupMeansTable
+          title: Tests of Equality of Group Means
+          type: Table
+          visible: (showGroupMeansTest)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: var
+              title: ""
+              type: text
+            - name: lambda
+              title: "Wilks' Λ"
+              type: number
+              format: zto
+            - name: eta2
+              title: "η²"
+              type: number
+              format: zto
+            - name: F
+              title: F
+              type: number
+            - name: df1
+              title: df1
+              type: integer
+            - name: df2
+              title: df2
+              type: integer
+            - name: p
+              title: p
+              type: number
+              format: zto,pvalue
+
+    - name: matrices
+      title: Matrices
+      type: Group
+      items:
+        - name: corMatTable
+          title: Correlation Matrices
+          type: Table
+          visible: (showCorrelations)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: matrix
+              title: ""
+              type: text
+              combineBelow: true
+            - name: var
+              title: ""
+              type: text
+
+        - name: covTable
+          title: Covariance Matrices
+          type: Table
+          visible: (showCovariances)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: matrix
+              title: ""
+              type: text
+              combineBelow: true
+            - name: var
+              title: ""
+              type: text
+
+        - name: groupCovTable
+          title: Group Covariance Matrices
+          type: Table
+          visible: (showGroupCovariances)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: group
+              title: Group
+              type: text
+              combineBelow: true
+            - name: var
+              title: ""
+              type: text
+
+    - name: functions
+      title: Discriminant Functions
+      type: Group
+      items:
+        - name: eigenTable
+          title: Eigenvalues
+          type: Table
+          visible: (showEigenvalues)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: fun
+              title: Function
+              type: text
+            - name: eigenvalue
+              title: Eigenvalue
+              type: number
+              format: zto
+            - name: varProp
+              title: '% of Variance'
+              type: number
+              format: pc
+            - name: varCum
+              title: 'Cumulative %'
+              type: number
+              format: pc
+            - name: canCor
+              title: Canonical Correlation
+              type: number
+              format: zto
+            - name: eta2
+              title: "η²"
+              type: number
+              format: zto
+
+        - name: wilksTable
+          title: Wilks' Lambda
+          type: Table
+          visible: (showWilks)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: fun
+              title: Functions Tested
+              type: text
+            - name: lambda
+              title: "Wilks' Λ"
+              type: number
+              format: zto
+            - name: F
+              title: F
+              type: number
+            - name: df1
+              title: df1
+              type: integer
+            - name: df2
+              title: df2
+              type: number
+            - name: p
+              title: p
+              type: number
+              format: zto,pvalue
+
+        - name: stdCoefTable
+          title: Standardized Coefficients
+          type: Table
+          visible: (showStdCoef)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: var
+              title: ""
+              type: text
+          notes:
+            std: Variables are standardized by their pooled within-group standard deviation
+
+        - name: rawCoefTable
+          title: Raw Coefficients
+          type: Table
+          visible: (showRawCoef)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: var
+              title: ""
+              type: text
+
+        - name: corTable
+          title: Correlations between Variables and Functions
+          type: Table
+          visible: (showTotalCor || showWithinCor)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+            - showTotalCor
+            - showWithinCor
+          columns:
+            - name: var
+              title: ""
+              type: text
+
+    - name: scores
+      title: Canonical Scores
+      type: Group
+      items:
+        - name: centroidsTable
+          title: Group Centroids
+          type: Table
+          visible: (showCentroids)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+          columns:
+            - name: group
+              title: ""
+              type: text
+
+...
