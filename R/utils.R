@@ -258,7 +258,8 @@ vijTitleAndLabelFormat = function(options, showLegend = TRUE) {
         plot.caption = ggplot2::element_text(
             size = captionFontSize,
             face = options$captionFontFace,
-            hjust = as.numeric(options$captionAlign)),
+            hjust = as.numeric(options$captionAlign),
+            margin = ggplot2::margin(t = 12)),
         # Legend
         legend.title=ggplot2::element_text(
             size = (legendFontSize + 1)),

@@ -303,3 +303,24 @@ test_that("multcorresp: variable names that are not syntactic R names (spaces, a
     expect_equal(unique(state$cat$factors), c("Pays d'origine", "Taille du véhicule", "Type (usage)", "Logement"))
     expect_equal(state$ordVars, "Taille du véhicule")
 })
+
+test_that("multcorresp: the axis titles follow the decimal symbol of jamovi", {
+    r <- vijMulti::multcorresp(
+        data = testData,
+        vars = c("Origin", "Size", "Type"),
+        supplVars = NULL,
+        labelVar = NULL,
+        showDiscriminationPlot = TRUE,
+        showCategoryPlot = TRUE,
+        showObservationPlot = TRUE,
+        showBiPlot = TRUE
+    )
+    # As jamovi does: OutDec is set while drawing, not during .run()
+    outDec <- options(OutDec = ",")
+    on.exit(options(outDec))
+    for (image in list(r$discrimplot, r$categoryplot, r$obsplot, r$biplot)) {
+        plot <- suppressMessages(image$plot$fun())
+        expect_match(plot$labels$x, "27,5\\s?%")   # 0.5505 / 2
+        expect_match(plot$labels$y, "20\\s?%")     # 0.3994 / 2
+    }
+})
