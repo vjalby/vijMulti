@@ -57,7 +57,7 @@ items:
               type: number
 
         - name: groupMeansTable
-          title: Tests of Equality of Group Means
+          title: Equality of Group Means
           type: Table
           visible: (showGroupMeansTest)
           rows: 0
@@ -148,6 +148,32 @@ items:
             - name: var
               title: ""
               type: text
+
+        - name: boxTable
+          title: Box's M Test
+          type: Table
+          visible: (showBoxTest)
+          rows: 1
+          clearWith:
+            - vars
+            - groupVar
+          columns:
+            - name: M
+              title: "Box's M"
+              type: number
+            - name: F
+              title: "F"
+              type: number
+            - name: df1
+              title: "df1"
+              type: integer
+            - name: df2
+              title: "df2"
+              type: number
+            - name: p
+              title: "p"
+              type: number
+              format: zto,pvalue
 
     - name: functions
       title: Discriminant Functions
@@ -264,10 +290,6 @@ items:
               title: ""
               type: text
 
-    - name: scores
-      title: Canonical Scores
-      type: Group
-      items:
         - name: centroidsTable
           title: Group Centroids
           type: Table
@@ -281,5 +303,278 @@ items:
             - name: group
               title: ""
               type: text
+
+    - name: plots
+      title: Plots
+      type: Group
+      items:
+        - name: obsPlot
+          title: Observation Plot
+          type: Image
+          width: 600
+          height: 500
+          visible: (showObsPlot)
+          renderFun: .obsplot
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+            - xaxis
+            - yaxis
+            - showObsCentroids
+            - showObsEllipses
+            - ellipseLevel
+            - showRegions
+            - prior
+            - colorPalette
+            - obsTitleText
+            - titleFontFace
+            - titleFontSize
+            - titleAlign
+            - obsSubtitleText
+            - subtitleFontFace
+            - subtitleFontSize
+            - subtitleAlign
+            - obsCaptionText
+            - captionFontFace
+            - captionFontSize
+            - captionAlign
+            - legendText
+            - legendFontSize
+            - legendPosition
+            - xAxisText
+            - xAxisFontSize
+            - xAxisPosition
+            - yAxisText
+            - yAxisFontSize
+            - yAxisPosition
+
+        - name: varPlot
+          title: Correlation Circle
+          type: Image
+          width: 500
+          height: 500
+          visible: (showVarPlot)
+          renderFun: .varplot
+          clearWith:
+            - vars
+            - groupVar
+            - descAsVarName
+            - xaxis
+            - yaxis
+            - varTitleText
+            - titleFontFace
+            - titleFontSize
+            - titleAlign
+            - varSubtitleText
+            - subtitleFontFace
+            - subtitleFontSize
+            - subtitleAlign
+            - varCaptionText
+            - captionFontFace
+            - captionFontSize
+            - captionAlign
+            - xAxisText
+            - xAxisFontSize
+            - xAxisPosition
+            - yAxisText
+            - yAxisFontSize
+            - yAxisPosition
+
+        - name: histPlot
+          title: Histograms
+          type: Image
+          width: 600
+          height: 500
+          visible: (showHistograms)
+          renderFun: .histplot
+          clearWith:
+            - vars
+            - groupVar
+            - plotDimNum
+            - colorPalette
+            - histTitleText
+            - titleFontFace
+            - titleFontSize
+            - titleAlign
+            - histSubtitleText
+            - subtitleFontFace
+            - subtitleFontSize
+            - subtitleAlign
+            - histCaptionText
+            - captionFontFace
+            - captionFontSize
+            - captionAlign
+            - xAxisFontSize
+            - xAxisPosition
+            - yAxisFontSize
+            - yAxisPosition
+
+        - name: densPlot
+          title: Densities
+          type: Image
+          width: 600
+          height: 300
+          visible: (showDensities)
+          renderFun: .densplot
+          clearWith:
+            - vars
+            - groupVar
+            - plotDimNum
+            - colorPalette
+            - densTitleText
+            - titleFontFace
+            - titleFontSize
+            - titleAlign
+            - densSubtitleText
+            - subtitleFontFace
+            - subtitleFontSize
+            - subtitleAlign
+            - densCaptionText
+            - captionFontFace
+            - captionFontSize
+            - captionAlign
+            - legendText
+            - legendFontSize
+            - legendPosition
+            - showObsPlot
+            - xAxisFontSize
+            - xAxisPosition
+            - yAxisFontSize
+            - yAxisPosition
+
+    - name: classification
+      title: Classification
+      type: Group
+      items:
+        - name: priorTable
+          title: Prior Probabilities
+          type: Table
+          visible: (showClassFun || showConfusion || showCrossVal || showObservations || (showObsPlot && showRegions))
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - prior
+          columns:
+            - name: group
+              title: Group
+              type: text
+            - name: n
+              title: N
+              type: integer
+            - name: prior
+              title: Prior
+              type: number
+              format: zto
+
+        - name: classFunTable
+          title: Classification Function Coefficients
+          type: Table
+          visible: (showClassFun)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - prior
+            - descAsVarName
+          columns:
+            - name: var
+              title: ""
+              type: text
+
+        - name: confusionTable
+          title: Confusion Matrix
+          type: Table
+          visible: (showConfusion)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - prior
+          columns:
+            - name: group
+              title: Actual
+              type: text
+
+        - name: crossValTable
+          title: Cross-Validated Confusion Matrix
+          type: Table
+          visible: (showCrossVal)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - prior
+          columns:
+            - name: group
+              title: Actual
+              type: text
+
+        - name: obsTable
+          title: Classification of Observations
+          type: Table
+          visible: (showObservations)
+          rows: 0
+          clearWith:
+            - vars
+            - groupVar
+            - prior
+            - showMisclassified
+          columns:
+            - name: obs
+              title: ""
+              type: text
+            - name: group
+              title: Actual
+              type: text
+            - name: predicted
+              title: Group
+              superTitle: Predicted Group
+              type: text
+            - name: dist2
+              title: "D²"
+              superTitle: Predicted Group
+              type: number
+            - name: p
+              title: "P(>D²)"
+              superTitle: Predicted Group
+              type: number
+              format: zto,pvalue
+
+    - name: predictedOV
+      title: Predicted Group
+      type: Output
+      initInRun: true
+      clearWith:
+        - vars
+        - groupVar
+        - prior
+
+    - name: scoresOV
+      title: Canonical Scores
+      type: Output
+      initInRun: true
+      clearWith:
+        - vars
+        - groupVar
+
+    - name: posteriorOV
+      title: Posterior Probabilities
+      type: Output
+      initInRun: true
+      clearWith:
+        - vars
+        - groupVar
+        - prior
+
+    - name: distanceOV
+      title: Distance to Predicted Group
+      type: Output
+      initInRun: true
+      clearWith:
+        - vars
+        - groupVar
+        - prior
 
 ...

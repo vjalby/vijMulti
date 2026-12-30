@@ -64,6 +64,8 @@ children:
                 name: showCovariances
               - type: CheckBox
                 name: showGroupCovariances
+              - type: CheckBox
+                name: showBoxTest
   - type: LayoutBox
     margin: large
     style: inline
@@ -124,3 +126,407 @@ children:
             children:
               - type: CheckBox
                 name: showCentroids
+  - type: CollapseBox
+    label: Plots
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        margin: large
+        style: inline
+        stretchFactor: 1
+        children:
+          - type: LayoutBox
+            cell:
+              column: 0
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Canonical Plots
+                children:
+                  - type: CheckBox
+                    name: showObsPlot
+                    children:
+                      - type: CheckBox
+                        name: showObsCentroids
+                        enable: (showObsPlot)
+                      - type: CheckBox
+                        name: showObsEllipses
+                        style: inline
+                        verticalAlignment: center
+                        enable: (showObsPlot)
+                        children:
+                          - type: TextBox
+                            name: ellipseLevel
+                            label: ''
+                            suffix: '%'
+                            format: number
+                            enable: (showObsPlot && showObsEllipses)
+                  - type: CheckBox
+                    name: showVarPlot
+          - type: LayoutBox
+            cell:
+              column: 1
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Canonical Axes
+                children:
+                  - type: TextBox
+                    name: xaxis
+                    format: number
+                    enable: (showObsPlot || showVarPlot)
+                  - type: TextBox
+                    name: yaxis
+                    format: number
+                    enable: (showObsPlot || showVarPlot)
+      - type: LayoutBox
+        margin: large
+        style: inline
+        stretchFactor: 1
+        children:
+          - type: LayoutBox
+            cell:
+              column: 0
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Distribution Plots
+                stretchFactor: 1
+                children:
+                  - type: LayoutBox
+                    style: inline
+                    stretchFactor: 1
+                    children:
+                      - type: LayoutBox
+                        style: inline
+                        verticalAlignment: center
+                        cell:
+                          column: 0
+                          row: 0
+                        stretchFactor: 1
+                        children:
+                          - type: CheckBox
+                            name: showHistograms
+                            verticalAlignment: center
+                          - type: CheckBox
+                            name: showDensities
+                            verticalAlignment: center
+                      - type: LayoutBox
+                        verticalAlignment: center
+                        cell:
+                          column: 1
+                          row: 0
+                        stretchFactor: 1
+                        children:
+                          - type: TextBox
+                            name: plotDimNum
+                            format: number
+                            verticalAlignment: center
+                            enable: (showHistograms || showDensities)
+      - type: LayoutBox
+        margin: large
+        stretchFactor: 1
+        children:
+          - type: Label
+            label: Colors
+            children:
+              - type: ComboBox
+                name: colorPalette
+                enable: (showObsPlot || showHistograms || showDensities)
+  - type: CollapseBox
+    label: Classification
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        margin: large
+        style: inline
+        stretchFactor: 1
+        children:
+          - type: LayoutBox
+            cell:
+              column: 0
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Tables
+                children:
+                  - type: CheckBox
+                    name: showClassFun
+                  - type: CheckBox
+                    name: showConfusion
+                  - type: CheckBox
+                    name: showCrossVal
+                  - type: CheckBox
+                    name: showObservations
+                    children:
+                      - type: CheckBox
+                        name: showMisclassified
+                        enable: (showObservations)
+          - type: LayoutBox
+            cell:
+              column: 1
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Prior Probabilities
+                children:
+                  - type: RadioButton
+                    name: prior_equal
+                    optionName: prior
+                    optionPart: equal
+                    enable: (showClassFun || showConfusion || showCrossVal || showObservations || (showObsPlot && showRegions))
+                  - type: RadioButton
+                    name: prior_proportional
+                    optionName: prior
+                    optionPart: proportional
+                    enable: (showClassFun || showConfusion || showCrossVal || showObservations || (showObsPlot && showRegions))
+              - type: Label
+                label: Observation Plot
+                children:
+                  - type: CheckBox
+                    name: showRegions
+                    enable: (showObsPlot)
+  - type: CollapseBox
+    label: Legend & Axis Titles
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: Label
+        label: Legend
+        children:
+          - type: LayoutBox
+            margin: large
+            stretchFactor: 1
+            style: inline
+            children:
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: TextBox
+                    name: legendText
+                    format: string
+                    width: largest
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: ComboBox
+                    name: legendFontSize
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: ComboBox
+                    name: legendPosition
+      - type: Label
+        label: X-Axis
+        children:
+          - type: LayoutBox
+            margin: large
+            stretchFactor: 1
+            style: inline
+            children:
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: TextBox
+                    name: xAxisText
+                    format: string
+                    width: largest
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: ComboBox
+                    name: xAxisFontSize
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: ComboBox
+                    name: xAxisPosition
+      - type: Label
+        label: Y-Axis
+        children:
+          - type: LayoutBox
+            margin: large
+            stretchFactor: 1
+            style: inline
+            children:
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: TextBox
+                    name: yAxisText
+                    format: string
+                    width: largest
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: ComboBox
+                    name: yAxisFontSize
+              - type: LayoutBox
+                margin: large
+                children:
+                  - type: ComboBox
+                    name: yAxisPosition
+  - type: CollapseBox
+    label: Plot Titles & Subtitles
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        margin: large
+        stretchFactor: 1
+        children:
+          - type: LayoutBox
+            cell:
+              column: 0
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Title Text
+                children:
+                  - type: TextBox
+                    name: obsTitleText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: varTitleText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: histTitleText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: densTitleText
+                    format: string
+                    width: large
+          - type: LayoutBox
+            cell:
+              column: 1
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Title Style
+                children:
+                  - type: TextBox
+                    name: titleFontSize
+                    format: number
+                  - type: ComboBox
+                    name: titleFontFace
+                  - type: ComboBox
+                    name: titleAlign
+      - type: LayoutBox
+        margin: large
+        stretchFactor: 1
+        children:
+          - type: LayoutBox
+            cell:
+              column: 0
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Subtitle Text
+                children:
+                  - type: TextBox
+                    name: obsSubtitleText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: varSubtitleText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: histSubtitleText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: densSubtitleText
+                    format: string
+                    width: large
+          - type: LayoutBox
+            cell:
+              column: 1
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Subtitle Style
+                children:
+                  - type: TextBox
+                    name: subtitleFontSize
+                    format: number
+                  - type: ComboBox
+                    name: subtitleFontFace
+                  - type: ComboBox
+                    name: subtitleAlign
+      - type: LayoutBox
+        margin: large
+        stretchFactor: 1
+        children:
+          - type: LayoutBox
+            cell:
+              column: 0
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Caption Text
+                children:
+                  - type: TextBox
+                    name: obsCaptionText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: varCaptionText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: histCaptionText
+                    format: string
+                    width: large
+                  - type: TextBox
+                    name: densCaptionText
+                    format: string
+                    width: large
+          - type: LayoutBox
+            cell:
+              column: 1
+              row: 0
+            stretchFactor: 1
+            children:
+              - type: Label
+                label: Caption Style
+                children:
+                  - type: TextBox
+                    name: captionFontSize
+                    format: number
+                  - type: ComboBox
+                    name: captionFontFace
+                  - type: ComboBox
+                    name: captionAlign
+  - type: CollapseBox
+    label: Save
+    collapsed: true
+    stretchFactor: 1
+    children:
+      - type: LayoutBox
+        margin: large
+        stretchFactor: 1
+        children:
+          - type: Output
+            name: predictedOV
+          - type: Output
+            name: scoresOV
+          - type: Output
+            name: posteriorOV
+          - type: Output
+            name: distanceOV

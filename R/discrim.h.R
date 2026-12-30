@@ -15,13 +15,62 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             showCorrelations = FALSE,
             showCovariances = FALSE,
             showGroupCovariances = FALSE,
+            showBoxTest = FALSE,
             showEigenvalues = TRUE,
             showWilks = TRUE,
             showStdCoef = TRUE,
             showRawCoef = FALSE,
             showTotalCor = TRUE,
             showWithinCor = FALSE,
-            showCentroids = TRUE, ...) {
+            showCentroids = TRUE,
+            showClassFun = FALSE,
+            showConfusion = TRUE,
+            showCrossVal = FALSE,
+            showObservations = FALSE,
+            showMisclassified = FALSE,
+            prior = "equal",
+            showRegions = FALSE,
+            showObsPlot = TRUE,
+            xaxis = 1,
+            yaxis = 2,
+            showObsCentroids = TRUE,
+            showObsEllipses = TRUE,
+            ellipseLevel = 95,
+            showVarPlot = FALSE,
+            showHistograms = FALSE,
+            showDensities = FALSE,
+            plotDimNum = 2,
+            colorPalette = "jmv",
+            obsTitleText = "default",
+            varTitleText = "default",
+            histTitleText = "default",
+            densTitleText = "default",
+            titleAlign = "0.5",
+            titleFontSize = 16,
+            titleFontFace = "plain",
+            obsSubtitleText = "",
+            varSubtitleText = "",
+            histSubtitleText = "",
+            densSubtitleText = "",
+            subtitleAlign = "0.5",
+            subtitleFontSize = 12,
+            subtitleFontFace = "plain",
+            obsCaptionText = "default",
+            varCaptionText = "",
+            histCaptionText = "",
+            densCaptionText = "",
+            captionAlign = "1",
+            captionFontSize = 12,
+            captionFontFace = "plain",
+            legendText = "",
+            legendFontSize = "14",
+            legendPosition = "right",
+            xAxisText = "",
+            xAxisFontSize = "16",
+            xAxisPosition = "0.5",
+            yAxisText = "",
+            yAxisFontSize = "16",
+            yAxisPosition = "0.5", ...) {
 
             super$initialize(
                 package="vijMulti",
@@ -73,6 +122,10 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "showGroupCovariances",
                 showGroupCovariances,
                 default=FALSE)
+            private$..showBoxTest <- jmvcore::OptionBool$new(
+                "showBoxTest",
+                showBoxTest,
+                default=FALSE)
             private$..showEigenvalues <- jmvcore::OptionBool$new(
                 "showEigenvalues",
                 showEigenvalues,
@@ -101,6 +154,345 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "showCentroids",
                 showCentroids,
                 default=TRUE)
+            private$..showClassFun <- jmvcore::OptionBool$new(
+                "showClassFun",
+                showClassFun,
+                default=FALSE)
+            private$..showConfusion <- jmvcore::OptionBool$new(
+                "showConfusion",
+                showConfusion,
+                default=TRUE)
+            private$..showCrossVal <- jmvcore::OptionBool$new(
+                "showCrossVal",
+                showCrossVal,
+                default=FALSE)
+            private$..showObservations <- jmvcore::OptionBool$new(
+                "showObservations",
+                showObservations,
+                default=FALSE)
+            private$..showMisclassified <- jmvcore::OptionBool$new(
+                "showMisclassified",
+                showMisclassified,
+                default=FALSE)
+            private$..prior <- jmvcore::OptionList$new(
+                "prior",
+                prior,
+                options=list(
+                    "equal",
+                    "proportional"),
+                default="equal")
+            private$..showRegions <- jmvcore::OptionBool$new(
+                "showRegions",
+                showRegions,
+                default=FALSE)
+            private$..showObsPlot <- jmvcore::OptionBool$new(
+                "showObsPlot",
+                showObsPlot,
+                default=TRUE)
+            private$..xaxis <- jmvcore::OptionInteger$new(
+                "xaxis",
+                xaxis,
+                min=1,
+                max=10,
+                default=1)
+            private$..yaxis <- jmvcore::OptionInteger$new(
+                "yaxis",
+                yaxis,
+                min=1,
+                max=10,
+                default=2)
+            private$..showObsCentroids <- jmvcore::OptionBool$new(
+                "showObsCentroids",
+                showObsCentroids,
+                default=TRUE)
+            private$..showObsEllipses <- jmvcore::OptionBool$new(
+                "showObsEllipses",
+                showObsEllipses,
+                default=TRUE)
+            private$..ellipseLevel <- jmvcore::OptionNumber$new(
+                "ellipseLevel",
+                ellipseLevel,
+                min=1,
+                max=99.9,
+                default=95)
+            private$..showVarPlot <- jmvcore::OptionBool$new(
+                "showVarPlot",
+                showVarPlot,
+                default=FALSE)
+            private$..showHistograms <- jmvcore::OptionBool$new(
+                "showHistograms",
+                showHistograms,
+                default=FALSE)
+            private$..showDensities <- jmvcore::OptionBool$new(
+                "showDensities",
+                showDensities,
+                default=FALSE)
+            private$..plotDimNum <- jmvcore::OptionInteger$new(
+                "plotDimNum",
+                plotDimNum,
+                min=1,
+                max=10,
+                default=2)
+            private$..colorPalette <- jmvcore::OptionList$new(
+                "colorPalette",
+                colorPalette,
+                options=list(
+                    "jmv",
+                    "Set1",
+                    "Set2",
+                    "Set3",
+                    "Pastel1",
+                    "Pastel2",
+                    "Accent",
+                    "Paired",
+                    "Dark2",
+                    "Spectral",
+                    "RdYlGn",
+                    "RdYlBu",
+                    "RdGy",
+                    "RdBu",
+                    "PuOr",
+                    "PRGn",
+                    "PiYG",
+                    "BrBG",
+                    "Blues",
+                    "Greens",
+                    "Greys",
+                    "Oranges",
+                    "Purples",
+                    "Reds",
+                    "BuGn",
+                    "BuPu",
+                    "GnBu",
+                    "OrRd",
+                    "PuBu",
+                    "PuBuGn",
+                    "PuRd",
+                    "RdPu",
+                    "YlGn",
+                    "YlGnBu",
+                    "YlOrBr",
+                    "YlOrRd",
+                    "viridis::viridis",
+                    "viridis::magma",
+                    "viridis::inferno",
+                    "viridis::plasma",
+                    "viridis::turbo",
+                    "dichromat::Categorical.12",
+                    "tidy::friendly",
+                    "tidy::seaside",
+                    "tidy::apple",
+                    "tidy::ibm",
+                    "tidy::candy",
+                    "tidy::alger",
+                    "tidy::rainbow",
+                    "tidy::metro",
+                    "custom::carbon_dark",
+                    "custom::carbon_light",
+                    "ggsci::npg",
+                    "ggsci::aaas",
+                    "ggsci::nejm",
+                    "ggsci::lancet",
+                    "ggsci::jama",
+                    "ggsci::bmj",
+                    "ggsci::jco",
+                    "custom::lemovice"),
+                default="jmv")
+            private$..obsTitleText <- jmvcore::OptionString$new(
+                "obsTitleText",
+                obsTitleText,
+                default="default")
+            private$..varTitleText <- jmvcore::OptionString$new(
+                "varTitleText",
+                varTitleText,
+                default="default")
+            private$..histTitleText <- jmvcore::OptionString$new(
+                "histTitleText",
+                histTitleText,
+                default="default")
+            private$..densTitleText <- jmvcore::OptionString$new(
+                "densTitleText",
+                densTitleText,
+                default="default")
+            private$..titleAlign <- jmvcore::OptionList$new(
+                "titleAlign",
+                titleAlign,
+                options=list(
+                    "0",
+                    "0.5",
+                    "1"),
+                default="0.5")
+            private$..titleFontSize <- jmvcore::OptionNumber$new(
+                "titleFontSize",
+                titleFontSize,
+                default=16,
+                min=8,
+                max=24)
+            private$..titleFontFace <- jmvcore::OptionList$new(
+                "titleFontFace",
+                titleFontFace,
+                options=list(
+                    "plain",
+                    "bold",
+                    "italic",
+                    "bold.italic"),
+                default="plain")
+            private$..obsSubtitleText <- jmvcore::OptionString$new(
+                "obsSubtitleText",
+                obsSubtitleText,
+                default="")
+            private$..varSubtitleText <- jmvcore::OptionString$new(
+                "varSubtitleText",
+                varSubtitleText,
+                default="")
+            private$..histSubtitleText <- jmvcore::OptionString$new(
+                "histSubtitleText",
+                histSubtitleText,
+                default="")
+            private$..densSubtitleText <- jmvcore::OptionString$new(
+                "densSubtitleText",
+                densSubtitleText,
+                default="")
+            private$..subtitleAlign <- jmvcore::OptionList$new(
+                "subtitleAlign",
+                subtitleAlign,
+                options=list(
+                    "0",
+                    "0.5",
+                    "1"),
+                default="0.5")
+            private$..subtitleFontSize <- jmvcore::OptionNumber$new(
+                "subtitleFontSize",
+                subtitleFontSize,
+                default=12,
+                min=8,
+                max=24)
+            private$..subtitleFontFace <- jmvcore::OptionList$new(
+                "subtitleFontFace",
+                subtitleFontFace,
+                options=list(
+                    "plain",
+                    "bold",
+                    "italic",
+                    "bold.italic"),
+                default="plain")
+            private$..obsCaptionText <- jmvcore::OptionString$new(
+                "obsCaptionText",
+                obsCaptionText,
+                default="default")
+            private$..varCaptionText <- jmvcore::OptionString$new(
+                "varCaptionText",
+                varCaptionText,
+                default="")
+            private$..histCaptionText <- jmvcore::OptionString$new(
+                "histCaptionText",
+                histCaptionText,
+                default="")
+            private$..densCaptionText <- jmvcore::OptionString$new(
+                "densCaptionText",
+                densCaptionText,
+                default="")
+            private$..captionAlign <- jmvcore::OptionList$new(
+                "captionAlign",
+                captionAlign,
+                options=list(
+                    "0",
+                    "0.5",
+                    "1"),
+                default="1")
+            private$..captionFontSize <- jmvcore::OptionNumber$new(
+                "captionFontSize",
+                captionFontSize,
+                default=12,
+                min=8,
+                max=24)
+            private$..captionFontFace <- jmvcore::OptionList$new(
+                "captionFontFace",
+                captionFontFace,
+                options=list(
+                    "plain",
+                    "bold",
+                    "italic",
+                    "bold.italic"),
+                default="plain")
+            private$..legendText <- jmvcore::OptionString$new(
+                "legendText",
+                legendText,
+                default="")
+            private$..legendFontSize <- jmvcore::OptionList$new(
+                "legendFontSize",
+                legendFontSize,
+                options=list(
+                    "10",
+                    "12",
+                    "14",
+                    "16",
+                    "18",
+                    "20"),
+                default="14")
+            private$..legendPosition <- jmvcore::OptionList$new(
+                "legendPosition",
+                legendPosition,
+                options=list(
+                    "right",
+                    "bottom",
+                    "left",
+                    "top"),
+                default="right")
+            private$..xAxisText <- jmvcore::OptionString$new(
+                "xAxisText",
+                xAxisText,
+                default="")
+            private$..xAxisFontSize <- jmvcore::OptionList$new(
+                "xAxisFontSize",
+                xAxisFontSize,
+                options=list(
+                    "10",
+                    "12",
+                    "14",
+                    "16",
+                    "18",
+                    "20"),
+                default="16")
+            private$..xAxisPosition <- jmvcore::OptionList$new(
+                "xAxisPosition",
+                xAxisPosition,
+                options=list(
+                    "0",
+                    "0.5",
+                    "1"),
+                default="0.5")
+            private$..yAxisText <- jmvcore::OptionString$new(
+                "yAxisText",
+                yAxisText,
+                default="")
+            private$..yAxisFontSize <- jmvcore::OptionList$new(
+                "yAxisFontSize",
+                yAxisFontSize,
+                options=list(
+                    "10",
+                    "12",
+                    "14",
+                    "16",
+                    "18",
+                    "20"),
+                default="16")
+            private$..yAxisPosition <- jmvcore::OptionList$new(
+                "yAxisPosition",
+                yAxisPosition,
+                options=list(
+                    "1",
+                    "0.5",
+                    "0"),
+                default="0.5")
+            private$..predictedOV <- jmvcore::OptionOutput$new(
+                "predictedOV")
+            private$..scoresOV <- jmvcore::OptionOutput$new(
+                "scoresOV")
+            private$..posteriorOV <- jmvcore::OptionOutput$new(
+                "posteriorOV")
+            private$..distanceOV <- jmvcore::OptionOutput$new(
+                "distanceOV")
 
             self$.addOption(private$..groupVar)
             self$.addOption(private$..vars)
@@ -111,6 +503,7 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..showCorrelations)
             self$.addOption(private$..showCovariances)
             self$.addOption(private$..showGroupCovariances)
+            self$.addOption(private$..showBoxTest)
             self$.addOption(private$..showEigenvalues)
             self$.addOption(private$..showWilks)
             self$.addOption(private$..showStdCoef)
@@ -118,6 +511,58 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             self$.addOption(private$..showTotalCor)
             self$.addOption(private$..showWithinCor)
             self$.addOption(private$..showCentroids)
+            self$.addOption(private$..showClassFun)
+            self$.addOption(private$..showConfusion)
+            self$.addOption(private$..showCrossVal)
+            self$.addOption(private$..showObservations)
+            self$.addOption(private$..showMisclassified)
+            self$.addOption(private$..prior)
+            self$.addOption(private$..showRegions)
+            self$.addOption(private$..showObsPlot)
+            self$.addOption(private$..xaxis)
+            self$.addOption(private$..yaxis)
+            self$.addOption(private$..showObsCentroids)
+            self$.addOption(private$..showObsEllipses)
+            self$.addOption(private$..ellipseLevel)
+            self$.addOption(private$..showVarPlot)
+            self$.addOption(private$..showHistograms)
+            self$.addOption(private$..showDensities)
+            self$.addOption(private$..plotDimNum)
+            self$.addOption(private$..colorPalette)
+            self$.addOption(private$..obsTitleText)
+            self$.addOption(private$..varTitleText)
+            self$.addOption(private$..histTitleText)
+            self$.addOption(private$..densTitleText)
+            self$.addOption(private$..titleAlign)
+            self$.addOption(private$..titleFontSize)
+            self$.addOption(private$..titleFontFace)
+            self$.addOption(private$..obsSubtitleText)
+            self$.addOption(private$..varSubtitleText)
+            self$.addOption(private$..histSubtitleText)
+            self$.addOption(private$..densSubtitleText)
+            self$.addOption(private$..subtitleAlign)
+            self$.addOption(private$..subtitleFontSize)
+            self$.addOption(private$..subtitleFontFace)
+            self$.addOption(private$..obsCaptionText)
+            self$.addOption(private$..varCaptionText)
+            self$.addOption(private$..histCaptionText)
+            self$.addOption(private$..densCaptionText)
+            self$.addOption(private$..captionAlign)
+            self$.addOption(private$..captionFontSize)
+            self$.addOption(private$..captionFontFace)
+            self$.addOption(private$..legendText)
+            self$.addOption(private$..legendFontSize)
+            self$.addOption(private$..legendPosition)
+            self$.addOption(private$..xAxisText)
+            self$.addOption(private$..xAxisFontSize)
+            self$.addOption(private$..xAxisPosition)
+            self$.addOption(private$..yAxisText)
+            self$.addOption(private$..yAxisFontSize)
+            self$.addOption(private$..yAxisPosition)
+            self$.addOption(private$..predictedOV)
+            self$.addOption(private$..scoresOV)
+            self$.addOption(private$..posteriorOV)
+            self$.addOption(private$..distanceOV)
         }),
     active = list(
         groupVar = function() private$..groupVar$value,
@@ -129,13 +574,66 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         showCorrelations = function() private$..showCorrelations$value,
         showCovariances = function() private$..showCovariances$value,
         showGroupCovariances = function() private$..showGroupCovariances$value,
+        showBoxTest = function() private$..showBoxTest$value,
         showEigenvalues = function() private$..showEigenvalues$value,
         showWilks = function() private$..showWilks$value,
         showStdCoef = function() private$..showStdCoef$value,
         showRawCoef = function() private$..showRawCoef$value,
         showTotalCor = function() private$..showTotalCor$value,
         showWithinCor = function() private$..showWithinCor$value,
-        showCentroids = function() private$..showCentroids$value),
+        showCentroids = function() private$..showCentroids$value,
+        showClassFun = function() private$..showClassFun$value,
+        showConfusion = function() private$..showConfusion$value,
+        showCrossVal = function() private$..showCrossVal$value,
+        showObservations = function() private$..showObservations$value,
+        showMisclassified = function() private$..showMisclassified$value,
+        prior = function() private$..prior$value,
+        showRegions = function() private$..showRegions$value,
+        showObsPlot = function() private$..showObsPlot$value,
+        xaxis = function() private$..xaxis$value,
+        yaxis = function() private$..yaxis$value,
+        showObsCentroids = function() private$..showObsCentroids$value,
+        showObsEllipses = function() private$..showObsEllipses$value,
+        ellipseLevel = function() private$..ellipseLevel$value,
+        showVarPlot = function() private$..showVarPlot$value,
+        showHistograms = function() private$..showHistograms$value,
+        showDensities = function() private$..showDensities$value,
+        plotDimNum = function() private$..plotDimNum$value,
+        colorPalette = function() private$..colorPalette$value,
+        obsTitleText = function() private$..obsTitleText$value,
+        varTitleText = function() private$..varTitleText$value,
+        histTitleText = function() private$..histTitleText$value,
+        densTitleText = function() private$..densTitleText$value,
+        titleAlign = function() private$..titleAlign$value,
+        titleFontSize = function() private$..titleFontSize$value,
+        titleFontFace = function() private$..titleFontFace$value,
+        obsSubtitleText = function() private$..obsSubtitleText$value,
+        varSubtitleText = function() private$..varSubtitleText$value,
+        histSubtitleText = function() private$..histSubtitleText$value,
+        densSubtitleText = function() private$..densSubtitleText$value,
+        subtitleAlign = function() private$..subtitleAlign$value,
+        subtitleFontSize = function() private$..subtitleFontSize$value,
+        subtitleFontFace = function() private$..subtitleFontFace$value,
+        obsCaptionText = function() private$..obsCaptionText$value,
+        varCaptionText = function() private$..varCaptionText$value,
+        histCaptionText = function() private$..histCaptionText$value,
+        densCaptionText = function() private$..densCaptionText$value,
+        captionAlign = function() private$..captionAlign$value,
+        captionFontSize = function() private$..captionFontSize$value,
+        captionFontFace = function() private$..captionFontFace$value,
+        legendText = function() private$..legendText$value,
+        legendFontSize = function() private$..legendFontSize$value,
+        legendPosition = function() private$..legendPosition$value,
+        xAxisText = function() private$..xAxisText$value,
+        xAxisFontSize = function() private$..xAxisFontSize$value,
+        xAxisPosition = function() private$..xAxisPosition$value,
+        yAxisText = function() private$..yAxisText$value,
+        yAxisFontSize = function() private$..yAxisFontSize$value,
+        yAxisPosition = function() private$..yAxisPosition$value,
+        predictedOV = function() private$..predictedOV$value,
+        scoresOV = function() private$..scoresOV$value,
+        posteriorOV = function() private$..posteriorOV$value,
+        distanceOV = function() private$..distanceOV$value),
     private = list(
         ..groupVar = NA,
         ..vars = NA,
@@ -146,13 +644,66 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         ..showCorrelations = NA,
         ..showCovariances = NA,
         ..showGroupCovariances = NA,
+        ..showBoxTest = NA,
         ..showEigenvalues = NA,
         ..showWilks = NA,
         ..showStdCoef = NA,
         ..showRawCoef = NA,
         ..showTotalCor = NA,
         ..showWithinCor = NA,
-        ..showCentroids = NA)
+        ..showCentroids = NA,
+        ..showClassFun = NA,
+        ..showConfusion = NA,
+        ..showCrossVal = NA,
+        ..showObservations = NA,
+        ..showMisclassified = NA,
+        ..prior = NA,
+        ..showRegions = NA,
+        ..showObsPlot = NA,
+        ..xaxis = NA,
+        ..yaxis = NA,
+        ..showObsCentroids = NA,
+        ..showObsEllipses = NA,
+        ..ellipseLevel = NA,
+        ..showVarPlot = NA,
+        ..showHistograms = NA,
+        ..showDensities = NA,
+        ..plotDimNum = NA,
+        ..colorPalette = NA,
+        ..obsTitleText = NA,
+        ..varTitleText = NA,
+        ..histTitleText = NA,
+        ..densTitleText = NA,
+        ..titleAlign = NA,
+        ..titleFontSize = NA,
+        ..titleFontFace = NA,
+        ..obsSubtitleText = NA,
+        ..varSubtitleText = NA,
+        ..histSubtitleText = NA,
+        ..densSubtitleText = NA,
+        ..subtitleAlign = NA,
+        ..subtitleFontSize = NA,
+        ..subtitleFontFace = NA,
+        ..obsCaptionText = NA,
+        ..varCaptionText = NA,
+        ..histCaptionText = NA,
+        ..densCaptionText = NA,
+        ..captionAlign = NA,
+        ..captionFontSize = NA,
+        ..captionFontFace = NA,
+        ..legendText = NA,
+        ..legendFontSize = NA,
+        ..legendPosition = NA,
+        ..xAxisText = NA,
+        ..xAxisFontSize = NA,
+        ..xAxisPosition = NA,
+        ..yAxisText = NA,
+        ..yAxisFontSize = NA,
+        ..yAxisPosition = NA,
+        ..predictedOV = NA,
+        ..scoresOV = NA,
+        ..posteriorOV = NA,
+        ..distanceOV = NA)
 )
 
 discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
@@ -163,7 +714,12 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
         descriptives = function() private$.items[["descriptives"]],
         matrices = function() private$.items[["matrices"]],
         functions = function() private$.items[["functions"]],
-        scores = function() private$.items[["scores"]]),
+        plots = function() private$.items[["plots"]],
+        classification = function() private$.items[["classification"]],
+        predictedOV = function() private$.items[["predictedOV"]],
+        scoresOV = function() private$.items[["scoresOV"]],
+        posteriorOV = function() private$.items[["posteriorOV"]],
+        distanceOV = function() private$.items[["distanceOV"]]),
     private = list(),
     public=list(
         initialize=function(options) {
@@ -242,7 +798,7 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                         self$add(jmvcore::Table$new(
                             options=options,
                             name="groupMeansTable",
-                            title="Tests of Equality of Group Means",
+                            title="Equality of Group Means",
                             visible="(showGroupMeansTest)",
                             rows=0,
                             clearWith=list(
@@ -286,7 +842,8 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 active = list(
                     corMatTable = function() private$.items[["corMatTable"]],
                     covTable = function() private$.items[["covTable"]],
-                    groupCovTable = function() private$.items[["groupCovTable"]]),
+                    groupCovTable = function() private$.items[["groupCovTable"]],
+                    boxTable = function() private$.items[["boxTable"]]),
                 private = list(),
                 public=list(
                     initialize=function(options) {
@@ -353,7 +910,38 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 list(
                                     `name`="var", 
                                     `title`="", 
-                                    `type`="text"))))}))$new(options=options))
+                                    `type`="text"))))
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="boxTable",
+                            title="Box's M Test",
+                            visible="(showBoxTest)",
+                            rows=1,
+                            clearWith=list(
+                                "vars",
+                                "groupVar"),
+                            columns=list(
+                                list(
+                                    `name`="M", 
+                                    `title`="Box's M", 
+                                    `type`="number"),
+                                list(
+                                    `name`="F", 
+                                    `title`="F", 
+                                    `type`="number"),
+                                list(
+                                    `name`="df1", 
+                                    `title`="df1", 
+                                    `type`="integer"),
+                                list(
+                                    `name`="df2", 
+                                    `title`="df2", 
+                                    `type`="number"),
+                                list(
+                                    `name`="p", 
+                                    `title`="p", 
+                                    `type`="number", 
+                                    `format`="zto,pvalue"))))}))$new(options=options))
             self$add(R6::R6Class(
                 inherit = jmvcore::Group,
                 active = list(
@@ -361,7 +949,8 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     wilksTable = function() private$.items[["wilksTable"]],
                     stdCoefTable = function() private$.items[["stdCoefTable"]],
                     rawCoefTable = function() private$.items[["rawCoefTable"]],
-                    corTable = function() private$.items[["corTable"]]),
+                    corTable = function() private$.items[["corTable"]],
+                    centroidsTable = function() private$.items[["centroidsTable"]]),
                 private = list(),
                 public=list(
                     initialize=function(options) {
@@ -494,18 +1083,7 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 list(
                                     `name`="var", 
                                     `title`="", 
-                                    `type`="text"))))}))$new(options=options))
-            self$add(R6::R6Class(
-                inherit = jmvcore::Group,
-                active = list(
-                    centroidsTable = function() private$.items[["centroidsTable"]]),
-                private = list(),
-                public=list(
-                    initialize=function(options) {
-                        super$initialize(
-                            options=options,
-                            name="scores",
-                            title="Canonical Scores")
+                                    `type`="text"))))
                         self$add(jmvcore::Table$new(
                             options=options,
                             name="centroidsTable",
@@ -520,7 +1098,312 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 list(
                                     `name`="group", 
                                     `title`="", 
-                                    `type`="text"))))}))$new(options=options))}))
+                                    `type`="text"))))}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(
+                    obsPlot = function() private$.items[["obsPlot"]],
+                    varPlot = function() private$.items[["varPlot"]],
+                    histPlot = function() private$.items[["histPlot"]],
+                    densPlot = function() private$.items[["densPlot"]]),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="plots",
+                            title="Plots")
+                        self$add(jmvcore::Image$new(
+                            options=options,
+                            name="obsPlot",
+                            title="Observation Plot",
+                            width=600,
+                            height=500,
+                            visible="(showObsPlot)",
+                            renderFun=".obsplot",
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "descAsVarName",
+                                "xaxis",
+                                "yaxis",
+                                "showObsCentroids",
+                                "showObsEllipses",
+                                "ellipseLevel",
+                                "showRegions",
+                                "prior",
+                                "colorPalette",
+                                "obsTitleText",
+                                "titleFontFace",
+                                "titleFontSize",
+                                "titleAlign",
+                                "obsSubtitleText",
+                                "subtitleFontFace",
+                                "subtitleFontSize",
+                                "subtitleAlign",
+                                "obsCaptionText",
+                                "captionFontFace",
+                                "captionFontSize",
+                                "captionAlign",
+                                "legendText",
+                                "legendFontSize",
+                                "legendPosition",
+                                "xAxisText",
+                                "xAxisFontSize",
+                                "xAxisPosition",
+                                "yAxisText",
+                                "yAxisFontSize",
+                                "yAxisPosition")))
+                        self$add(jmvcore::Image$new(
+                            options=options,
+                            name="varPlot",
+                            title="Correlation Circle",
+                            width=500,
+                            height=500,
+                            visible="(showVarPlot)",
+                            renderFun=".varplot",
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "descAsVarName",
+                                "xaxis",
+                                "yaxis",
+                                "varTitleText",
+                                "titleFontFace",
+                                "titleFontSize",
+                                "titleAlign",
+                                "varSubtitleText",
+                                "subtitleFontFace",
+                                "subtitleFontSize",
+                                "subtitleAlign",
+                                "varCaptionText",
+                                "captionFontFace",
+                                "captionFontSize",
+                                "captionAlign",
+                                "xAxisText",
+                                "xAxisFontSize",
+                                "xAxisPosition",
+                                "yAxisText",
+                                "yAxisFontSize",
+                                "yAxisPosition")))
+                        self$add(jmvcore::Image$new(
+                            options=options,
+                            name="histPlot",
+                            title="Histograms",
+                            width=600,
+                            height=500,
+                            visible="(showHistograms)",
+                            renderFun=".histplot",
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "plotDimNum",
+                                "colorPalette",
+                                "histTitleText",
+                                "titleFontFace",
+                                "titleFontSize",
+                                "titleAlign",
+                                "histSubtitleText",
+                                "subtitleFontFace",
+                                "subtitleFontSize",
+                                "subtitleAlign",
+                                "histCaptionText",
+                                "captionFontFace",
+                                "captionFontSize",
+                                "captionAlign",
+                                "xAxisFontSize",
+                                "xAxisPosition",
+                                "yAxisFontSize",
+                                "yAxisPosition")))
+                        self$add(jmvcore::Image$new(
+                            options=options,
+                            name="densPlot",
+                            title="Densities",
+                            width=600,
+                            height=300,
+                            visible="(showDensities)",
+                            renderFun=".densplot",
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "plotDimNum",
+                                "colorPalette",
+                                "densTitleText",
+                                "titleFontFace",
+                                "titleFontSize",
+                                "titleAlign",
+                                "densSubtitleText",
+                                "subtitleFontFace",
+                                "subtitleFontSize",
+                                "subtitleAlign",
+                                "densCaptionText",
+                                "captionFontFace",
+                                "captionFontSize",
+                                "captionAlign",
+                                "legendText",
+                                "legendFontSize",
+                                "legendPosition",
+                                "showObsPlot",
+                                "xAxisFontSize",
+                                "xAxisPosition",
+                                "yAxisFontSize",
+                                "yAxisPosition")))}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(
+                    priorTable = function() private$.items[["priorTable"]],
+                    classFunTable = function() private$.items[["classFunTable"]],
+                    confusionTable = function() private$.items[["confusionTable"]],
+                    crossValTable = function() private$.items[["crossValTable"]],
+                    obsTable = function() private$.items[["obsTable"]]),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="classification",
+                            title="Classification")
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="priorTable",
+                            title="Prior Probabilities",
+                            visible="(showClassFun || showConfusion || showCrossVal || showObservations || (showObsPlot && showRegions))",
+                            rows=0,
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "prior"),
+                            columns=list(
+                                list(
+                                    `name`="group", 
+                                    `title`="Group", 
+                                    `type`="text"),
+                                list(
+                                    `name`="n", 
+                                    `title`="N", 
+                                    `type`="integer"),
+                                list(
+                                    `name`="prior", 
+                                    `title`="Prior", 
+                                    `type`="number", 
+                                    `format`="zto"))))
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="classFunTable",
+                            title="Classification Function Coefficients",
+                            visible="(showClassFun)",
+                            rows=0,
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "prior",
+                                "descAsVarName"),
+                            columns=list(
+                                list(
+                                    `name`="var", 
+                                    `title`="", 
+                                    `type`="text"))))
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="confusionTable",
+                            title="Confusion Matrix",
+                            visible="(showConfusion)",
+                            rows=0,
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "prior"),
+                            columns=list(
+                                list(
+                                    `name`="group", 
+                                    `title`="Actual", 
+                                    `type`="text"))))
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="crossValTable",
+                            title="Cross-Validated Confusion Matrix",
+                            visible="(showCrossVal)",
+                            rows=0,
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "prior"),
+                            columns=list(
+                                list(
+                                    `name`="group", 
+                                    `title`="Actual", 
+                                    `type`="text"))))
+                        self$add(jmvcore::Table$new(
+                            options=options,
+                            name="obsTable",
+                            title="Classification of Observations",
+                            visible="(showObservations)",
+                            rows=0,
+                            clearWith=list(
+                                "vars",
+                                "groupVar",
+                                "prior",
+                                "showMisclassified"),
+                            columns=list(
+                                list(
+                                    `name`="obs", 
+                                    `title`="", 
+                                    `type`="text"),
+                                list(
+                                    `name`="group", 
+                                    `title`="Actual", 
+                                    `type`="text"),
+                                list(
+                                    `name`="predicted", 
+                                    `title`="Group", 
+                                    `superTitle`="Predicted Group", 
+                                    `type`="text"),
+                                list(
+                                    `name`="dist2", 
+                                    `title`="D\u00B2", 
+                                    `superTitle`="Predicted Group", 
+                                    `type`="number"),
+                                list(
+                                    `name`="p", 
+                                    `title`="P(>D\u00B2)", 
+                                    `superTitle`="Predicted Group", 
+                                    `type`="number", 
+                                    `format`="zto,pvalue"))))}))$new(options=options))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="predictedOV",
+                title="Predicted Group",
+                initInRun=TRUE,
+                clearWith=list(
+                    "vars",
+                    "groupVar",
+                    "prior")))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="scoresOV",
+                title="Canonical Scores",
+                initInRun=TRUE,
+                clearWith=list(
+                    "vars",
+                    "groupVar")))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="posteriorOV",
+                title="Posterior Probabilities",
+                initInRun=TRUE,
+                clearWith=list(
+                    "vars",
+                    "groupVar",
+                    "prior")))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="distanceOV",
+                title="Distance to Predicted Group",
+                initInRun=TRUE,
+                clearWith=list(
+                    "vars",
+                    "groupVar",
+                    "prior")))}))
 
 discrimBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "discrimBase",
@@ -540,7 +1423,7 @@ discrimBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 pause = NULL,
                 completeWhenFilled = FALSE,
                 requiresMissings = FALSE,
-                weightsSupport = 'auto')
+                weightsSupport = 'none')
         }))
 
 #' Canonical Discriminant Analysis
@@ -556,6 +1439,7 @@ discrimBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param showCorrelations .
 #' @param showCovariances .
 #' @param showGroupCovariances .
+#' @param showBoxTest .
 #' @param showEigenvalues .
 #' @param showWilks .
 #' @param showStdCoef .
@@ -563,6 +1447,54 @@ discrimBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param showTotalCor .
 #' @param showWithinCor .
 #' @param showCentroids .
+#' @param showClassFun .
+#' @param showConfusion .
+#' @param showCrossVal .
+#' @param showObservations .
+#' @param showMisclassified .
+#' @param prior .
+#' @param showRegions .
+#' @param showObsPlot .
+#' @param xaxis .
+#' @param yaxis .
+#' @param showObsCentroids .
+#' @param showObsEllipses .
+#' @param ellipseLevel .
+#' @param showVarPlot .
+#' @param showHistograms .
+#' @param showDensities .
+#' @param plotDimNum .
+#' @param colorPalette .
+#' @param obsTitleText .
+#' @param varTitleText .
+#' @param histTitleText .
+#' @param densTitleText .
+#' @param titleAlign .
+#' @param titleFontSize .
+#' @param titleFontFace .
+#' @param obsSubtitleText .
+#' @param varSubtitleText .
+#' @param histSubtitleText .
+#' @param densSubtitleText .
+#' @param subtitleAlign .
+#' @param subtitleFontSize .
+#' @param subtitleFontFace .
+#' @param obsCaptionText .
+#' @param varCaptionText .
+#' @param histCaptionText .
+#' @param densCaptionText .
+#' @param captionAlign .
+#' @param captionFontSize .
+#' @param captionFontFace .
+#' @param legendText .
+#' @param legendFontSize .
+#' @param legendPosition .
+#' @param xAxisText .
+#' @param xAxisFontSize .
+#' @param xAxisPosition .
+#' @param yAxisText .
+#' @param yAxisFontSize .
+#' @param yAxisPosition .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$casesTable} \tab \tab \tab \tab \tab a table \cr
@@ -571,12 +1503,26 @@ discrimBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #'   \code{results$matrices$corMatTable} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$matrices$covTable} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$matrices$groupCovTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$matrices$boxTable} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$functions$eigenTable} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$functions$wilksTable} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$functions$stdCoefTable} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$functions$rawCoefTable} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$functions$corTable} \tab \tab \tab \tab \tab a table \cr
-#'   \code{results$scores$centroidsTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$functions$centroidsTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$plots$obsPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$plots$varPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$plots$histPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$plots$densPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$classification$priorTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$classification$classFunTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$classification$confusionTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$classification$crossValTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$classification$obsTable} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$predictedOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$scoresOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$posteriorOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$distanceOV} \tab \tab \tab \tab \tab an output \cr
 #' }
 #'
 #' Tables can be converted to data frames with \code{asDF} or \code{\link{as.data.frame}}. For example:
@@ -597,13 +1543,62 @@ discrim <- function(
     showCorrelations = FALSE,
     showCovariances = FALSE,
     showGroupCovariances = FALSE,
+    showBoxTest = FALSE,
     showEigenvalues = TRUE,
     showWilks = TRUE,
     showStdCoef = TRUE,
     showRawCoef = FALSE,
     showTotalCor = TRUE,
     showWithinCor = FALSE,
-    showCentroids = TRUE) {
+    showCentroids = TRUE,
+    showClassFun = FALSE,
+    showConfusion = TRUE,
+    showCrossVal = FALSE,
+    showObservations = FALSE,
+    showMisclassified = FALSE,
+    prior = "equal",
+    showRegions = FALSE,
+    showObsPlot = TRUE,
+    xaxis = 1,
+    yaxis = 2,
+    showObsCentroids = TRUE,
+    showObsEllipses = TRUE,
+    ellipseLevel = 95,
+    showVarPlot = FALSE,
+    showHistograms = FALSE,
+    showDensities = FALSE,
+    plotDimNum = 2,
+    colorPalette = "jmv",
+    obsTitleText = "default",
+    varTitleText = "default",
+    histTitleText = "default",
+    densTitleText = "default",
+    titleAlign = "0.5",
+    titleFontSize = 16,
+    titleFontFace = "plain",
+    obsSubtitleText = "",
+    varSubtitleText = "",
+    histSubtitleText = "",
+    densSubtitleText = "",
+    subtitleAlign = "0.5",
+    subtitleFontSize = 12,
+    subtitleFontFace = "plain",
+    obsCaptionText = "default",
+    varCaptionText = "",
+    histCaptionText = "",
+    densCaptionText = "",
+    captionAlign = "1",
+    captionFontSize = 12,
+    captionFontFace = "plain",
+    legendText = "",
+    legendFontSize = "14",
+    legendPosition = "right",
+    xAxisText = "",
+    xAxisFontSize = "16",
+    xAxisPosition = "0.5",
+    yAxisText = "",
+    yAxisFontSize = "16",
+    yAxisPosition = "0.5") {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
         stop("discrim requires jmvcore to be installed (restart may be required)")
@@ -628,13 +1623,62 @@ discrim <- function(
         showCorrelations = showCorrelations,
         showCovariances = showCovariances,
         showGroupCovariances = showGroupCovariances,
+        showBoxTest = showBoxTest,
         showEigenvalues = showEigenvalues,
         showWilks = showWilks,
         showStdCoef = showStdCoef,
         showRawCoef = showRawCoef,
         showTotalCor = showTotalCor,
         showWithinCor = showWithinCor,
-        showCentroids = showCentroids)
+        showCentroids = showCentroids,
+        showClassFun = showClassFun,
+        showConfusion = showConfusion,
+        showCrossVal = showCrossVal,
+        showObservations = showObservations,
+        showMisclassified = showMisclassified,
+        prior = prior,
+        showRegions = showRegions,
+        showObsPlot = showObsPlot,
+        xaxis = xaxis,
+        yaxis = yaxis,
+        showObsCentroids = showObsCentroids,
+        showObsEllipses = showObsEllipses,
+        ellipseLevel = ellipseLevel,
+        showVarPlot = showVarPlot,
+        showHistograms = showHistograms,
+        showDensities = showDensities,
+        plotDimNum = plotDimNum,
+        colorPalette = colorPalette,
+        obsTitleText = obsTitleText,
+        varTitleText = varTitleText,
+        histTitleText = histTitleText,
+        densTitleText = densTitleText,
+        titleAlign = titleAlign,
+        titleFontSize = titleFontSize,
+        titleFontFace = titleFontFace,
+        obsSubtitleText = obsSubtitleText,
+        varSubtitleText = varSubtitleText,
+        histSubtitleText = histSubtitleText,
+        densSubtitleText = densSubtitleText,
+        subtitleAlign = subtitleAlign,
+        subtitleFontSize = subtitleFontSize,
+        subtitleFontFace = subtitleFontFace,
+        obsCaptionText = obsCaptionText,
+        varCaptionText = varCaptionText,
+        histCaptionText = histCaptionText,
+        densCaptionText = densCaptionText,
+        captionAlign = captionAlign,
+        captionFontSize = captionFontSize,
+        captionFontFace = captionFontFace,
+        legendText = legendText,
+        legendFontSize = legendFontSize,
+        legendPosition = legendPosition,
+        xAxisText = xAxisText,
+        xAxisFontSize = xAxisFontSize,
+        xAxisPosition = xAxisPosition,
+        yAxisText = yAxisText,
+        yAxisFontSize = yAxisFontSize,
+        yAxisPosition = yAxisPosition)
 
     analysis <- discrimClass$new(
         options = options,

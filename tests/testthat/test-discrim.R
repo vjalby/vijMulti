@@ -1,0 +1,314 @@
+# Same data as the Penguins data set of the module (datasets::penguins: R >= 4.5)
+testData <- as.data.frame(datasets::penguins)
+penguinVars <- c("bill_len", "bill_dep", "flipper_len", "body_mass")
+
+run_discrim <- function(data = testData, vars = penguinVars, groupVar = "species", ...) {
+    do.call(vijMulti::discrim, list(data = data, vars = vars, groupVar = groupVar, ...))
+}
+
+# Columns of a table whose names start with prefix, as a matrix without names
+columns <- function(table, prefix) {
+    df <- table$asDF
+    unname(as.matrix(df[startsWith(names(df), prefix)]))
+}
+
+notices <- function(results) {
+    unlist(lapply(results$items, function(item) if (inherits(item, "Notice")) item$content))
+}
+
+# Matrix filled by row, as printed by SPSS
+rows <- function(ncol, ...) matrix(c(...), ncol = ncol, byrow = TRUE)
+
+expect_rounded <- function(object, expected, digits = 3) {
+    expect_true(all(abs(object - expected) <= 0.5 * 10^-digits + 1e-9))
+}
+
+# Private methods, for what the tables don't show
+discrim_private <- function(data = testData, vars = penguinVars, groupVar = "species") {
+    options <- vijMulti:::discrimOptions$new(vars = vars, groupVar = groupVar)
+    vijMulti:::discrimClass$new(options = options, data = data)$.__enclos_env__$private
+}
+
+#### Reference values: SPSS (DISCRIMINANT, equal priors), 3 decimals ####
+
+test_that("discrim: descriptives (SPSS)", {
+    r <- run_discrim(showGroupStats = TRUE, showGroupMeansTest = TRUE)
+    stats <- r$descriptives$groupStatsTable$asDF
+    billLen <- stats[1:4, ]
+    expect_equal(billLen$n, c(151, 68, 123, 342))
+    expect_rounded(billLen$mean, c(38.7914, 48.8338, 47.5049, 43.9219), 4)
+    expect_rounded(billLen$sd, c(2.66340, 3.33926, 3.08186, 5.45958), 5)
+
+    means <- r$descriptives$groupMeansTable$asDF
+    expect_rounded(means$lambda, c(.292, .320, .222, .330))
+    expect_rounded(means$F, c(410.600, 359.789, 594.802, 343.626))
+    expect_equal(means$df1, rep(2, 4))
+    expect_equal(means$df2, rep(339, 4))
+    expect_equal(means$eta2, 1 - means$lambda)
+})
+
+test_that("discrim: correlation and covariance matrices (SPSS)", {
+    r <- run_discrim(showCorrelations = TRUE, showCovariances = TRUE, showGroupCovariances = TRUE)
+    pooledCor <- rows(4, 1, .528, .483, .585, .528, 1, .488, .622, .483, .488, 1, .585, .585, .622, .585, 1)
+    expect_rounded(columns(r$matrices$corMatTable, "var:")[1:4, ], pooledCor)
+    expect_equal(columns(r$matrices$corMatTable, "var:")[5:8, ],
+                 unname(cor(testData[penguinVars], use = "complete.obs")))
+
+    covs <- columns(r$matrices$covTable, "var:")
+    expect_rounded(diag(covs[1:4, ]), c(8.761, 1.256, 44.110, 213697.591))     # pooled within-group
+    expect_rounded(diag(covs[5:8, ]), c(29.807, 3.900, 197.732, 643131.077))   # total
+    groupCovs <- columns(r$matrices$groupCovTable, "var:")
+    expect_rounded(groupCovs[5:8, 1], c(11.151, 2.478, 11.231, 659.200))       # Chinstrap
+})
+
+test_that("discrim: Box's M test (SPSS)", {
+    box <- run_discrim(showBoxTest = TRUE)$matrices$boxTable$asDF
+    expect_rounded(box$M, 78.301)
+    expect_rounded(box$F, 3.839)
+    expect_equal(box$df1, 20)
+    expect_rounded(box$df2, 185535.378)
+    expect_true(box$p < 0.001)
+})
+
+test_that("discrim: functions (SPSS)", {
+    r <- run_discrim(showRawCoef = TRUE, showWithinCor = TRUE)
+    eigen <- r$functions$eigenTable$asDF
+    expect_rounded(eigen$eigenvalue, c(15.019, 2.323))
+    expect_rounded(eigen$varProp, c(.866, .134))
+    expect_rounded(eigen$canCor, c(.968, .836))
+    expect_equal(eigen$eta2, eigen$canCor^2)
+    expect_rounded(columns(r$functions$stdCoefTable, "fun:"),
+                   rows(2, .261, 1.237, -1.163, .024, .572, -.089, .601, -.791))
+    expect_rounded(columns(r$functions$rawCoefTable, "fun:"),
+                   rows(2, .088, .418, -1.037, .021, .086, -.013, .001, -.002, -8.860, -8.816))
+    expect_rounded(columns(r$functions$corTable, "within:"),
+                   rows(2, .276, .743, -.372, .141, .483, .056, .365, -.105))
+    expect_rounded(columns(r$functions$centroidsTable, "fun:"),
+                   rows(2, -3.289, -1.114, -1.931, 2.950, 5.105, -.264))
+})
+
+test_that("discrim: Wilks' lambda (SPSS) and Rao's F (Stata, manova)", {
+    wilks <- run_discrim()$functions$wilksTable$asDF
+    expect_rounded(wilks$lambda, c(.019, .301))
+    expect_equal(wilks$df1, c(8, 3))
+    expect_equal(wilks$df2, c(672, 337))
+    complete <- testData[complete.cases(testData[penguinVars]), ]
+    fit <- summary(manova(as.matrix(complete[penguinVars]) ~ complete$species), test = "Wilks")$stats
+    expect_equal(wilks$F[1], fit[1, "approx F"])
+})
+
+test_that("discrim: total correlations between variables and functions", {
+    r <- run_discrim()
+    p <- discrim_private()
+    complete <- testData[complete.cases(testData[penguinVars]), ]
+    X <- as.matrix(complete[penguinVars])
+    expect_equal(columns(r$functions$corTable, "total:"), unname(cor(X, p$.cda(X, complete$species)$scores)))
+})
+
+test_that("discrim: classification (SPSS)", {
+    r <- run_discrim(showClassFun = TRUE, showObservations = TRUE, showMisclassified = TRUE)
+    expect_equal(r$classification$priorTable$asDF$prior, rep(1 / 3, 3))
+    expect_rounded(columns(r$classification$classFunTable, "coef:"),
+                   rows(3, .976, 2.794, 2.072, 9.827, 8.504, 1.139, 5.069, 5.131, 5.781, -.044, -.049, -.034,
+                        -510.647, -558.688, -599.538))
+    confusion <- r$classification$confusionTable
+    expect_equal(columns(confusion, "pred:"), rows(3, 149, 2, 0, 2, 66, 0, 0, 0, 123, 151, 68, 123))
+    expect_equal(confusion$asDF$pct, c(149 / 151, 66 / 68, 1, 338 / 342))
+
+    wrong <- r$classification$obsTable$asDF
+    expect_equal(as.character(wrong$obs), c("74", "130", "297", "307"))
+    expect_equal(wrong$predicted, c("Chinstrap *", "Chinstrap *", "Adelie *", "Adelie *"))
+    expect_rounded(wrong$dist2[2], 9.459)
+    expect_rounded(wrong$p, c(.138, .009, .181, .121))
+    expect_rounded(c(wrong$`post:2`[1:2], wrong$`post:1`[3:4]), c(.719, .652, .780, .650))
+})
+
+#### Classification: comparison with MASS ####
+
+test_that("discrim: posterior probabilities and leave-one-out are those of MASS", {
+    p <- discrim_private()
+    complete <- testData[complete.cases(testData[penguinVars]), ]
+    X <- as.matrix(complete[penguinVars])
+    group <- complete$species
+    res <- p$.cda(X, group)
+    for (prior in list(rep(1 / 3, 3), as.vector(table(group)) / length(group))) {
+        expect_equal(unname(p$.classify(res, prior)),
+                     unname(predict(MASS::lda(X, group), X, prior = prior)$posterior))
+        expect_equal(unname(p$.crossValidate(X, group, res, prior)),
+                     unname(MASS::lda(X, group, prior = prior, CV = TRUE)$posterior))
+    }
+})
+
+test_that("discrim: proportional prior probabilities only change the classification", {
+    equal <- run_discrim(showCrossVal = TRUE, showClassFun = TRUE)
+    prop <- run_discrim(showCrossVal = TRUE, showClassFun = TRUE, prior = "proportional")
+    expect_equal(prop$functions$eigenTable$asDF, equal$functions$eigenTable$asDF)
+    expect_equal(prop$functions$stdCoefTable$asDF, equal$functions$stdCoefTable$asDF)
+    expect_equal(prop$classification$priorTable$asDF$prior, c(151, 68, 123) / 342)
+    # Only the constants of the classification functions
+    a <- columns(equal$classification$classFunTable, "coef:")
+    b <- columns(prop$classification$classFunTable, "coef:")
+    expect_equal(b[1:4, ], a[1:4, ])
+    expect_equal(b[5, ] - a[5, ], log(c(151, 68, 123) / 342 * 3))
+    # 4 errors, 5 in leave-one-out
+    expect_equal(prop$classification$confusionTable$asDF$pct[4], 338 / 342)
+    expect_equal(prop$classification$crossValTable$asDF$pct[4], 337 / 342)
+})
+
+test_that("discrim: each observation lies in the classification region of its predicted group", {
+    p <- discrim_private()
+    complete <- testData[complete.cases(testData[penguinVars]), ]
+    res <- p$.cda(as.matrix(complete[penguinVars]), complete$species)
+    groups <- levels(complete$species)
+    inside <- function(point, poly) {   # convex polygon
+        nxt <- poly[c(2:nrow(poly), 1), ]
+        side <- (nxt$x - poly$x) * (point[2] - poly$y) - (nxt$y - poly$y) * (point[1] - poly$x)
+        all(side >= -1e-9) || all(side <= 1e-9)
+    }
+    for (prior in list(rep(1 / 3, 3), c(.98, .01, .01))) {
+        regions <- p$.regions(res$centroids, prior, groups, range(res$scores[, 1]), range(res$scores[, 2]))
+        predicted <- groups[max.col(p$.classify(res, prior))]
+        found <- vapply(seq_len(nrow(res$scores)), function(i)
+            inside(res$scores[i, ], regions[regions$group == predicted[i], ]), logical(1))
+        expect_true(all(found))
+    }
+})
+
+#### Missing values, saved columns ####
+
+test_that("discrim: observations without a group are classified but not used in the model", {
+    missData <- testData
+    missData$species[c(1, 200)] <- NA
+    r <- run_discrim(missData, showObservations = TRUE)
+    without <- run_discrim(testData[-c(1, 200), ])
+    expect_equal(r$functions$eigenTable$asDF, without$functions$eigenTable$asDF)
+    expect_equal(r$casesTable$asDF$n, c(344, 2, 342, 340, 2))
+    obs <- r$classification$obsTable$asDF
+    expect_equal(nrow(obs), 100)
+    expect_equal(obs$group[1], "(Missing)")
+    expect_equal(obs$predicted[1], "Adelie")
+    expect_equal(sum(is.na(r$plots$obsPlot$state$obsData$group)), 2)
+})
+
+test_that("discrim: saved columns", {
+    missData <- testData
+    missData$species[1] <- NA
+    options <- vijMulti:::discrimOptions$new(vars = penguinVars, groupVar = "species")
+    for (name in c("predictedOV", "scoresOV", "posteriorOV", "distanceOV")) {
+        option <- options$option(name)
+        option$value <- list(value = TRUE, vars = list(), synced = list())
+    }
+    analysis <- vijMulti:::discrimClass$new(options = options, data = missData)
+    analysis$run()
+    saved <- function(name) analysis$results[[name]]$.__enclos_env__$private
+    complete <- which(complete.cases(missData[penguinVars]))
+
+    expect_equal(saved("predictedOV")$.rowNums, complete)
+    predicted <- saved("predictedOV")$.values[[1]]
+    expect_equal(levels(predicted), levels(testData$species))
+    expect_equal(as.character(predicted[1]), "Adelie")
+    expect_equal(saved("scoresOV")$.titles, c("Score 1", "Score 2"))
+    expect_equal(saved("posteriorOV")$.titles, c("P(Adelie)", "P(Chinstrap)", "P(Gentoo)"))
+    expect_equal(Reduce(`+`, saved("posteriorOV")$.values), rep(1, length(complete)))
+    expect_equal(saved("distanceOV")$.values[[2]], pchisq(saved("distanceOV")$.values[[1]], 2, lower.tail = FALSE))
+})
+
+#### Limit cases ####
+
+test_that("discrim: the results don't depend on the units", {
+    scaled <- testData
+    scaled$body_mass <- scaled$body_mass * 1e6
+    scaled$bill_len <- scaled$bill_len / 1e6
+    a <- run_discrim(showBoxTest = TRUE, showCrossVal = TRUE)
+    b <- run_discrim(scaled, showBoxTest = TRUE, showCrossVal = TRUE)
+    expect_equal(b$functions$eigenTable$asDF, a$functions$eigenTable$asDF)
+    expect_equal(b$functions$stdCoefTable$asDF, a$functions$stdCoefTable$asDF)
+    expect_equal(b$matrices$boxTable$asDF, a$matrices$boxTable$asDF)
+    expect_equal(b$classification$crossValTable$asDF, a$classification$crossValTable$asDF)
+})
+
+test_that("discrim: single function (densities instead of the observation plot, no circle)", {
+    twoGroups <- droplevels(testData[testData$species != "Gentoo", ])
+    r <- run_discrim(twoGroups, showVarPlot = TRUE, xaxis = 1, yaxis = 2)
+    expect_equal(nrow(r$functions$eigenTable$asDF), 1)
+    expect_false(r$plots$obsPlot$visible)
+    expect_false(r$plots$varPlot$visible)
+    expect_true(r$plots$densPlot$visible)
+    expect_match(notices(r), "correlation circle requires at least two", all = FALSE)
+
+    oneVar <- run_discrim(vars = "bill_len")
+    expect_equal(nrow(oneVar$functions$eigenTable$asDF), 1)
+})
+
+test_that("discrim: a group without complete observations is ignored", {
+    lostData <- testData
+    lostData$bill_len[lostData$species == "Chinstrap"] <- NA
+    r <- run_discrim(lostData, showClassFun = TRUE)
+    expect_match(notices(r), "ignored: Chinstrap", all = FALSE)
+    expect_equal(r$classification$priorTable$asDF$prior, c(.5, .5))
+    expect_equal(names(r$classification$classFunTable$asDF), c("var", "coef:1", "coef:3"))
+})
+
+test_that("discrim: group of a single observation", {
+    complete <- testData[complete.cases(testData[penguinVars]), ]
+    single <- complete[c(1:50, 152:153, which(complete$species == "Chinstrap")[1:50]), ]
+    single <- single[-52, ]
+    expect_equal(sum(single$species == "Gentoo"), 1)
+    r <- run_discrim(single, showCrossVal = TRUE, showBoxTest = TRUE, showGroupStats = TRUE)
+    expect_equal(r$classification$confusionTable$asDF$n[4], 101)
+    expect_equal(r$classification$crossValTable$asDF$n[4], 100)
+    expect_true(is.na(r$matrices$boxTable$asDF$M))
+})
+
+test_that("discrim: collinear and nearly collinear variables", {
+    colData <- testData
+    colData$sum <- colData$bill_len + colData$bill_dep
+    expect_error(run_discrim(colData, vars = c(penguinVars, "sum")), "collinear within groups")
+    set.seed(1)
+    colData$copy <- colData$bill_len + rnorm(344, sd = 0.05)
+    expect_match(notices(run_discrim(colData, vars = c(penguinVars, "copy"))), "nearly collinear.*bill_len, copy", all = FALSE)
+    expect_null(notices(run_discrim()))
+})
+
+test_that("discrim: errors", {
+    expect_error(run_discrim(testData[testData$species == "Adelie", ]), "at least two groups")
+    constData <- testData
+    constData$code <- as.integer(constData$species)
+    expect_error(run_discrim(constData, vars = c("bill_len", "code")), "constant within each group.*code")
+    expect_error(run_discrim(testData[c(1:3, 153:154, 277), ]), "Not enough complete observations")
+    sameMeans <- data.frame(species = factor(rep(c("a", "b"), each = 4)), x = rep(1:4, 2))
+    expect_error(run_discrim(sameMeans, vars = "x"), "group means may be identical")
+    expect_error(run_discrim(yaxis = 3), "cannot be greater than the number of functions (2)", fixed = TRUE)
+    expect_error(run_discrim(xaxis = 2), "cannot be equal")
+})
+
+test_that("discrim: variable and group names with special characters", {
+    named <- setNames(testData[c("species", penguinVars)], c("the group", "bill len", "a+b", "x{n}", "%"))
+    levels(named$`the group`) <- c("Total", "{n}", "a, b *")
+    r <- run_discrim(named, vars = names(named)[-1], groupVar = "the group", showObservations = TRUE)
+    expect_equal(r$functions$eigenTable$asDF, run_discrim()$functions$eigenTable$asDF)
+    expect_equal(r$classification$confusionTable$asDF$group, c("Total", "{n}", "a, b *", "Total"))
+})
+
+#### Plots ####
+
+test_that("discrim: observation plot", {
+    expect_plot_snapshot("discrim-obsPlot", run_discrim()$plots$obsPlot)
+})
+
+test_that("discrim: observation plot with regions and an observation without a group", {
+    missData <- testData
+    missData$species[1] <- NA
+    r <- run_discrim(missData, showRegions = TRUE, prior = "proportional", colorPalette = "Set1", legendPosition = "bottom")
+    expect_plot_snapshot("discrim-obsPlot-regions", r$plots$obsPlot)
+})
+
+test_that("discrim: correlation circle", {
+    expect_plot_snapshot("discrim-varPlot", run_discrim(showVarPlot = TRUE)$plots$varPlot)
+})
+
+test_that("discrim: histograms and densities", {
+    r <- run_discrim(showHistograms = TRUE, showDensities = TRUE)
+    expect_plot_snapshot("discrim-histPlot", r$plots$histPlot)
+    expect_plot_snapshot("discrim-densPlot", r$plots$densPlot)
+})
