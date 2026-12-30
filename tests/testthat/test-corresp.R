@@ -578,3 +578,26 @@ test_that("corresp: null-inertia axes are shown but not usable (proportional row
     expect_error(a$run(), "at least two dimensions")
     expect_equal(nrow(a$results$eigenvalues$asDF), 0)
 })
+
+test_that("corresp: the axis titles follow the decimal symbol of jamovi", {
+    r <- vijMulti::corresp(
+        data = wideData,
+        mode = "contTable",
+        rows = NULL,
+        cols = NULL,
+        columns = c("None", "Light", "Medium", "Heavy"),
+        rowLabels = "STAFF",
+        counts = NULL,
+        showRowPlot = TRUE,
+        showColPlot = TRUE,
+        showBiPlot = TRUE
+    )
+    # As jamovi does: OutDec is set while drawing, not during .run()
+    outDec <- options(OutDec = ",")
+    on.exit(options(outDec))
+    for (image in list(r$rowplot, r$colplot, r$biplot)) {
+        plot <- suppressMessages(image$plot$fun())
+        expect_match(plot$labels$x, "87,8\\s?%")
+        expect_match(plot$labels$y, "11,8\\s?%")
+    }
+})
