@@ -1,3 +1,6 @@
+# vijMulti 1.3.0 (unreleased)
+* Canoncial Discriminant Analysis (CDA)
+
 # vijMulti 1.2.2 (unreleased)
 * Help pages for the three analyses, shown in the help panel of jamovi 29 (where the help text no longer appears in the results)
 * Smoking (contingency table) dataset: fixed a count (Senior Managers, No Alcohol: 0, as in the observation table) and renamed "Nationwide" to "Nationwide Average"

@@ -1245,7 +1245,6 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 "legendText",
                                 "legendFontSize",
                                 "legendPosition",
-                                "showObsPlot",
                                 "xAxisFontSize",
                                 "xAxisPosition",
                                 "yAxisFontSize",

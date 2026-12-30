@@ -179,8 +179,11 @@ Les observations sans groupe sont projetées sur la carte, sans entrer dans le m
 
 ### Un seul axe (deux groupes, ou une seule variable)
 
-- Densités superposées à la place de la carte (fait).
-- Cercle masqué, avec un avertissement (fait).
+- Décidé le 30/12/2026 (fait), à la place des densités et du cercle masqué : chaque option a sa version à un axe
+  (`.obsplot1()`, `.varplot1()`), comme `candisc`. Observations : une ligne par groupe et « (Missing) », intervalle
+  au niveau des ellipses, zones en bandes, pas de légende. Variables : une ligne par variable, points et non flèches.
+  SPSS et MASS passent aux histogrammes ; JMP garde sa carte avec un second axe fictif (écarté).
+- Vérifié avec JMP (penguins, `sex`) : mêmes résultats, au signe de l'axe près.
 - Un « axe Y » réglé sur 2 est ignoré, sans erreur (fait).
 
 ### Revus et laissés tels quels (30/12/2026)

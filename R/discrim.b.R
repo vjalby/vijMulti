@@ -400,8 +400,14 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             # Observation plot, and the legend
             legendBelow <- self$options$legendPosition %in% c("top", "bottom")
-            setSize(self$results$plots$obsPlot, 600, 500, if (legendBelow) 0 else 100, if (legendBelow) 50 else 0)
-            private$.setPlotsVisible(allFun)
+            if (allFun == 1) {
+                # One row per group, or per variable, and no legend
+                setSize(self$results$plots$obsPlot, 600, 80 * (nGroups + 1), 100, 100)
+                setSize(self$results$plots$varPlot, 500, max(80, 40 * length(self$options$vars)), 100, 120)
+                self$results$plots$varPlot$setTitle(.("Correlations with Function 1"))
+            } else {
+                setSize(self$results$plots$obsPlot, 600, 500, if (legendBelow) 0 else 100, if (legendBelow) 50 else 0)
+            }
 
             # One row of panels per group, one column per function
             setSize(self$results$plots$histPlot, max(400, 250 * nFun), 130 * max(1, nGroups), 100, 100)
@@ -411,18 +417,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             setSize(self$results$plots$densPlot, max(400, 270 * nCol), 260 * ceiling(nFun / nCol),
                     if (legendBelow) 50 else 150, if (legendBelow) 150 else 100)
         },
-        # A single function (e.g. two groups): the densities replace the observation plot, and there
-        # is no correlation circle
-        .setPlotsVisible = function(nFun) {
-            single <- self$options$showObsPlot && nFun == 1
-            self$results$plots$obsPlot$setVisible(self$options$showObsPlot && !single)
-            self$results$plots$densPlot$setVisible(self$options$showDensities || single)
-            self$results$plots$varPlot$setVisible(self$options$showVarPlot && nFun > 1)
-        },
         # extra: observations without a group (same columns as the variables)
         .preparePlots = function(res, group, extra, prior) {
-            private$.setPlotsVisible(res$nFun)
-
             # Same state for the histograms and the densities
             k <- seq_len(private$.plotNFun(res$nFun))
             state <- list(
@@ -432,33 +428,34 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             )
             if (self$options$showHistograms)
                 self$results$plots$histPlot$setState(state)
-            if (self$options$showDensities || (self$options$showObsPlot && res$nFun == 1)) {
+            if (self$options$showDensities) {
                 state$groupVarName <- private$.getVarName(self$options$groupVar)
                 self$results$plots$densPlot$setState(state)
             }
-            if (self$options$showObsPlot || self$options$showVarPlot) {
-                if (res$nFun > 1)
-                    private$.prepareAxisPlots(res, group, extra, prior)
-                else if (self$options$showVarPlot)
-                    vijWarningMessage(self, .("The correlation circle requires at least two discriminant functions."))
-            }
+            if (self$options$showObsPlot || self$options$showVarPlot)
+                private$.prepareAxisPlots(res, group, extra, prior)
         },
-        # Observation plot and correlation circle, on the X and Y axes
+        # Observation plot and correlation circle, on the X and Y axes. With a single function (e.g.
+        # two groups), X-Axis and Y-Axis are ignored: y is 0 and both plots have a single axis
         .prepareAxisPlots = function(res, group, extra, prior) {
-            axes <- c(self$options$xaxis, self$options$yaxis)
+            single <- res$nFun == 1
+            axes <- if (single) 1 else c(self$options$xaxis, self$options$yaxis)
             if (max(axes) > res$nFun)
                 vijErrorMessage(self, jmvcore::format(
                     .("X-Axis and Y-Axis cannot be greater than the number of functions ({max})."), max = res$nFun))
-            if (axes[1] == axes[2])
+            if (!single && axes[1] == axes[2])
                 vijErrorMessage(self, .("X-Axis and Y-Axis cannot be equal."))
 
             axisPerc <- round(100 * res$eigenvalues / sum(res$eigenvalues), 1)[axes]
 
+            if (single) # may only be known now, when a group has no complete observation
+                self$results$plots$varPlot$setTitle(.("Correlations with Function 1"))
             if (self$options$showVarPlot)
                 self$results$plots$varPlot$setState(list(
-                    varData = data.frame(x = unname(res$totalCor[, axes[1]]), y = unname(res$totalCor[, axes[2]]),
+                    varData = data.frame(x = unname(res$totalCor[, axes[1]]), y = if (single) 0 else unname(res$totalCor[, axes[2]]),
                                          label = private$.getVarNames()),
-                    axisPerc = axisPerc
+                    axisPerc = axisPerc,
+                    single = single
                 ))
             if (!self$options$showObsPlot)
                 return()
@@ -469,12 +466,13 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (self$options$showRegions && res$nFun > 2)
                 vijWarningMessage(self, .("The classification regions of the observation plot only take into account the two displayed functions, whereas the classification uses all of them."))
             self$results$plots$obsPlot$setState(list(
-                centroids = unname(res$centroids[, axes]),
+                centroids = if (single) cbind(unname(res$centroids[, 1]), 0) else unname(res$centroids[, axes]),
                 prior = prior,
-                obsData = data.frame(x = unname(scores[, 1]), y = unname(scores[, 2]),
+                obsData = data.frame(x = unname(scores[, 1]), y = if (single) 0 else unname(scores[, 2]),
                                      group = factor(c(rep(NA, nrow(extra)), as.character(group)), levels = levels(group))),
                 groupVarName = private$.getVarName(self$options$groupVar),
-                axisPerc = axisPerc
+                axisPerc = axisPerc,
+                single = single
             ))
         },
         # Total correlations between the variables and the functions, as in the PCA variable plot
@@ -482,6 +480,9 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             state <- image$state
             if (is.null(state))
                 return(FALSE)
+
+            if (state$single)
+                return(private$.varplot1(state, ggtheme))
 
             varData <- state$varData
             color <- "#377EB8"
@@ -540,14 +541,14 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             })
             do.call(rbind, regions)
         },
-        # Contour of the bivariate normal distribution with the mean and covariance matrix of the
-        # group. NULL when it doesn't exist (less than 3 observations, or aligned points)
         # Called while drawing, not in .run(): jamovi sets the decimal symbol (OutDec) only while drawing
         .axisTitles = function(axisPerc) {
-            axes <- c(self$options$xaxis, self$options$yaxis)
-            vapply(1:2, function(i) jmvcore::format(.("Function {n} ({perc} %)"), n = axes[i], perc = axisPerc[i]),
+            axes <- if (length(axisPerc) == 1) 1 else c(self$options$xaxis, self$options$yaxis)
+            vapply(seq_along(axes), function(i) jmvcore::format(.("Function {n} ({perc} %)"), n = axes[i], perc = axisPerc[i]),
                    FUN.VALUE = character(1))
         },
+        # Contour of the bivariate normal distribution with the mean and covariance matrix of the
+        # group. NULL when it doesn't exist (less than 3 observations, or aligned points)
         .ellipse = function(data, level) {
             if (nrow(data) < 3)
                 return(NULL)
@@ -559,10 +560,21 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             contour <- sqrt(stats::qchisq(level, 2)) * cbind(cos(angle), sin(angle)) %*% root
             data.frame(x = contour[, 1] + mean(data$x), y = contour[, 2] + mean(data$y), group = data$group[1])
         },
+        .regionsCaption = function() {
+            if (!self$options$showRegions)
+                NULL
+            else if (self$options$prior == "proportional")
+                .("Classification regions based on prior probabilities proportional to group sizes")
+            else
+                .("Classification regions based on equal prior probabilities")
+        },
         .obsplot = function(image, ggtheme, theme, ...) {
             state <- image$state
             if (is.null(state))
                 return(FALSE)
+
+            if (state$single)
+                return(private$.obsplot1(state, ggtheme, theme))
 
             obsData <- state$obsData
             byGroup <- split(obsData, obsData$group) # without the missing group
@@ -613,18 +625,97 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 plot <- plot + ggplot2::coord_fixed()
 
             # Titles & Labels
-            caption <- NULL
-            if (self$options$showRegions) {
-                if (self$options$prior == "proportional")
-                    caption <- .("Classification regions based on prior probabilities proportional to group sizes")
-                else
-                    caption <- .("Classification regions based on equal prior probabilities")
-            }
             axisTitles <- private$.axisTitles(state$axisPerc)
-            defaults <- list(title = .("Observation Plot"), caption = caption, legend = state$groupVarName,
+            defaults <- list(title = .("Observation Plot"), caption = private$.regionsCaption(), legend = state$groupVarName,
                              x = axisTitles[1], y = axisTitles[2])
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "obs", plot = plot) +
                 vijTitleAndLabelFormat(self$options) + private$.panelTheme()
+
+            vijDebugPlot(self, plot)
+
+            return(plot)
+        },
+        # Observation plot for a single function: one row per group, the first one at the top and the
+        # observations without a group at the bottom. The height inside a row has no meaning
+        .obsplot1 = function(state, ggtheme, theme) {
+            obsData <- state$obsData
+            groups <- levels(obsData$group)
+            rowOf <- function(group) length(groups) + 1 - as.integer(factor(group, levels = groups))
+            obsData$y <- ifelse(is.na(obsData$group), 0, rowOf(obsData$group))
+            byGroup <- split(obsData, obsData$group) # without the missing group
+
+            # Same as the ellipses: normal distribution with the mean and variance of the group
+            intervals <- NULL
+            if (self$options$showObsEllipses)
+                intervals <- do.call(rbind, unname(lapply(byGroup, function(d) {
+                    if (nrow(d) < 3 || min(d$x) == max(d$x))
+                        return(NULL)
+                    halfWidth <- sqrt(stats::qchisq(self$options$ellipseLevel / 100, 1)) * stats::sd(d$x)
+                    data.frame(x = mean(d$x) - halfWidth, xend = mean(d$x) + halfWidth, y = d$y[1], group = d$group[1])
+                })))
+
+            xlim <- grDevices::extendrange(c(obsData$x, intervals$x, intervals$xend), f = 0.05)
+            ylim <- c(min(obsData$y), length(groups)) + c(-0.5, 0.5)
+
+            plot <- ggplot2::ggplot(obsData, ggplot2::aes(x = x, y = y))
+            if (self$options$showRegions) {
+                regions <- private$.regions(state$centroids, state$prior, groups, xlim, ylim)
+                plot <- plot + ggplot2::geom_polygon(data = regions, ggplot2::aes(fill = group), alpha = 0.22,
+                                                     colour = "grey35", linewidth = 0.4)
+            }
+            plot <- plot + ggplot2::geom_vline(xintercept = 0, linetype = 2) +
+                ggplot2::geom_point(ggplot2::aes(colour = group), size = 2, alpha = 0.6,
+                                    position = ggplot2::position_jitter(width = 0, height = 0.25, seed = 123))
+            if (!is.null(intervals))
+                plot <- plot + ggplot2::geom_segment(data = intervals, ggplot2::aes(xend = xend, yend = y, colour = group),
+                                                     arrow = grid::arrow(angle = 90, length = grid::unit(0.08, "inches"), ends = "both"),
+                                                     linewidth = 1)
+            if (self$options$showObsCentroids) {
+                centroids <- do.call(rbind, unname(lapply(byGroup, function(d) {
+                    data.frame(x = mean(d$x), y = d$y[1], group = d$group[1])
+                })))
+                plot <- plot + ggplot2::geom_point(data = centroids, ggplot2::aes(fill = group), shape = 23, size = 5,
+                                                   colour = "black", stroke = 0.9)
+            }
+
+            # Theme and colors. No legend: the groups are named on the Y-axis
+            rows <- if (anyNA(obsData$group)) c(groups, NA) else groups
+            plot <- plot + ggtheme +
+                vijColorScale(self$options$colorPalette, "colour", theme, drop = FALSE) +
+                vijColorScale(self$options$colorPalette, "fill", theme, drop = FALSE) +
+                ggplot2::scale_y_continuous(breaks = length(groups) + 1 - seq_along(rows), labels = vijLabelNA(self)(rows)) +
+                ggplot2::coord_cartesian(xlim = xlim, ylim = ylim, expand = FALSE)
+
+            # Titles & Labels
+            defaults <- list(title = .("Observation Plot"), caption = private$.regionsCaption(),
+                             x = private$.axisTitles(state$axisPerc), y = state$groupVarName)
+            plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "obs", plot = plot) +
+                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + private$.panelTheme()
+
+            vijDebugPlot(self, plot)
+
+            return(plot)
+        },
+        # Total correlations with a single function: one row per variable
+        .varplot1 = function(state, ggtheme) {
+            varData <- state$varData
+            varData$y <- rev(seq_len(nrow(varData)))
+            color <- "#377EB8"
+
+            plot <- ggplot2::ggplot(varData, ggplot2::aes(x = x, y = y)) +
+                ggplot2::geom_vline(xintercept = 0, linetype = 2) +
+                ggplot2::geom_segment(ggplot2::aes(x = 0, xend = x, yend = y), colour = color, linewidth = 0.8) +
+                ggplot2::geom_point(colour = color, size = 3.5) +
+                ggtheme +
+                ggplot2::scale_y_continuous(breaks = varData$y, labels = varData$label) +
+                ggplot2::coord_cartesian(xlim = c(-1.05, 1.05), ylim = c(0.5, nrow(varData) + 0.5), expand = FALSE)
+
+            # Titles & Labels
+            defaults <- list(title = .("Correlations with Function 1"),
+                             caption = .("Total correlations between variables and functions"),
+                             x = private$.axisTitles(state$axisPerc))
+            plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "var", plot = plot) +
+                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + private$.panelTheme()
 
             vijDebugPlot(self, plot)
 

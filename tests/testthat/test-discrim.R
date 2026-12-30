@@ -237,17 +237,43 @@ test_that("discrim: the results don't depend on the units", {
     expect_equal(b$classification$crossValTable$asDF, a$classification$crossValTable$asDF)
 })
 
-test_that("discrim: single function (densities instead of the observation plot, no circle)", {
+test_that("discrim: single function (plots with a single axis)", {
     twoGroups <- droplevels(testData[testData$species != "Gentoo", ])
     r <- run_discrim(twoGroups, showVarPlot = TRUE, xaxis = 1, yaxis = 2)
     expect_equal(nrow(r$functions$eigenTable$asDF), 1)
-    expect_false(r$plots$obsPlot$visible)
-    expect_false(r$plots$varPlot$visible)
-    expect_true(r$plots$densPlot$visible)
-    expect_match(notices(r), "correlation circle requires at least two", all = FALSE)
+    # Plots with a single axis, whatever X-Axis and Y-Axis; the densities only on request
+    expect_true(r$plots$obsPlot$visible)
+    expect_true(r$plots$varPlot$visible)
+    expect_false(r$plots$densPlot$visible)
+    expect_null(notices(r))
+    expect_equal(r$plots$varPlot$title, "Correlations with Function 1")
+    expect_equal(r$plots$varPlot$state$varData$x, unname(columns(r$functions$corTable, "total")[, 1]))
+    expect_equal(nrow(r$plots$obsPlot$state$obsData), sum(complete.cases(twoGroups[penguinVars])))
+
+    outDec <- options(OutDec = ",")
+    plot <- suppressMessages(r$plots$obsPlot$plot$fun())
+    options(outDec)
+    expect_match(plot$labels$x, "Function 1 \\(100\\s?%")
+    expect_equal(plot$labels$y, "species")
 
     oneVar <- run_discrim(vars = "bill_len")
     expect_equal(nrow(oneVar$functions$eigenTable$asDF), 1)
+})
+
+test_that("discrim: single function, the regions agree with the classification", {
+    for (prior in c("equal", "proportional")) {
+        # Three groups and one variable: unequal sizes, two thresholds at most
+        r <- run_discrim(vars = "bill_len", showRegions = TRUE, showConfusion = TRUE, prior = prior)
+        state <- r$plots$obsPlot$state
+        regions <- discrim_private()$.regions(state$centroids, state$prior, levels(state$obsData$group), c(-10, 10), c(0, 1))
+        obs <- state$obsData[!is.na(state$obsData$group), ]
+        predicted <- vapply(obs$x, function(x) {
+            inside <- vapply(split(regions$x, regions$group), function(b) length(b) > 0 && x > min(b) && x < max(b), TRUE)
+            names(which(inside))
+        }, "")
+        confusion <- unname(columns(r$classification$confusionTable, "pred")[1:3, ])
+        expect_equal(unname(unclass(table(obs$group, factor(predicted, levels(obs$group))))), confusion, ignore_attr = TRUE)
+    }
 })
 
 test_that("discrim: a group without complete observations is ignored", {
@@ -347,4 +373,12 @@ test_that("discrim: the axis titles follow the decimal symbol of jamovi", {
         expect_match(plot$labels$x, "Function 1 \\(86,6\\s?%")
         expect_match(plot$labels$y, "Function 2 \\(13,4\\s?%")
     }
+})
+
+test_that("discrim: plots with a single function", {
+    skip_on_cran()
+    # Two groups, and penguins without a known sex
+    r <- run_discrim(groupVar = "sex", showVarPlot = TRUE, showRegions = TRUE)
+    expect_plot_snapshot("discrim-obsPlot-single", r$plots$obsPlot)
+    expect_plot_snapshot("discrim-varPlot-single", r$plots$varPlot)
 })

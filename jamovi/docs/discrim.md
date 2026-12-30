@@ -78,8 +78,13 @@ the data tab, instead of its name.
 - **Histograms** and **Densities** — the distribution of the scores in each
   group, for the first functions (**Number of functions**).
 
-With a single function (two groups, or one variable), the densities replace the
-map, and there is no correlation circle.
+With a single function (two groups, or one variable), these plots have a single
+axis, and **X-Axis** and **Y-Axis** are ignored:
+
+- **Observations** shows one row per group. An interval replaces the ellipse,
+  with the same percentage. Within a row, the height of the points has no
+  meaning: it only keeps them apart.
+- **Variables** shows the correlation of each variable with the function.
 
 The **Palette** colors the groups. The other settings are described in
 [Colors and titles](topics/appearance.md).
@@ -143,6 +148,7 @@ and the size of the ellipses, and check the classification.
 
 The **Correlation Circle** shows the total correlations. The closer an arrow to
 the circle, the better the two functions represent the variable.
+With a single function, the plot shows them on one axis, from -1 to 1.
 
 ### Group Centroids and Observation Plot
 
@@ -153,6 +159,8 @@ ellipses hardly overlap are well separated.
 The **regions** follow the prior probabilities. With more than two functions,
 they only use the two shown, whereas the classification uses all of them: a
 point can then lie outside the region of its predicted group.
+With a single function, the regions are bands: a point outside the band of its
+group is misclassified.
 
 ### Classification
 
