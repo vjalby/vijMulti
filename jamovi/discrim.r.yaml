@@ -2,6 +2,8 @@
 name:  discrim
 title: Canonical Discriminant Analysis
 jrs:   '1.1'
+refs:
+    - mass
 
 items:
     - name: casesTable

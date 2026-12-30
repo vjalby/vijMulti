@@ -15,19 +15,24 @@ the observations.
 - [Multiple Correspondence Analysis](multcorresp.md) — for **three or more
   categorical** variables, such as the answers to a questionnaire. It shows
   which categories go together and how the observations differ.
+- [Canonical Discriminant Analysis](discrim.md) — for several **continuous**
+  variables and **known groups** of observations. It shows which variables
+  separate the groups, and predicts the group of each observation.
 
 ## Good to know
 
-- The analyses describe the data: they have no model to test, and no p-value
-  apart from the tests of the PCA and the CA. They are useful before a model,
-  to see the structure of the data.
+- The first three analyses describe the data: they have no model to test, and
+  no p-value apart from the tests of the PCA and the CA. They are useful before
+  a model, to see the structure of the data. The discriminant analysis is
+  different: it is a model of the groups, with tests and predictions.
 - The **dimensions** (components) are sorted by importance: the first one
   summarises the largest share of the variance (PCA) or of the inertia (CA,
-  MCA). The plots show two of them, chosen with **X-Axis** and **Y-Axis**.
-- A point is only well represented on a plot if its quality (**Extraction**,
-  **QLT** or **Cos²** in the tables) is high: check it before interpreting the
-  position of a point. With more than two dimensions, **Extraction** and
-  **QLT** cover all of them, not only the two shown.
+  MCA), or separates the groups best (discriminant functions). The plots show
+  two of them, chosen with **X-Axis** and **Y-Axis**.
+- In the PCA, CA and MCA, a point is only well represented on a plot if its
+  quality (**Extraction**, **QLT** or **Cos²** in the tables) is high: check it
+  before interpreting the position of a point. With more than two dimensions,
+  **Extraction** and **QLT** cover all of them, not only the two shown.
 - The direction of a dimension is arbitrary: another program may reverse it,
   changing the sign of all the coordinates on it. The interpretation is the
   same.
@@ -52,3 +57,7 @@ then **vijMulti**.
 - `Cars` — the car and the household of 339 people, for the Multiple
   Correspondence Analysis. From the documentation of SAS/STAT (*The CORRESP
   Procedure*, first example).
+- `Penguins` — four body measurements of 344 penguins of three species, for the
+  Canonical Discriminant Analysis. Collected by K. Gorman at Palmer Station,
+  Antarctica (Gorman, Williams & Fraser, 2014, *PLoS ONE, 9*(3), e90081), and
+  provided by the palmerpenguins R package (Horst, Hill & Gorman, 2020).

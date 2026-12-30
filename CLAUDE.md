@@ -175,6 +175,11 @@ don't exist in this module):
   silently swallowing ggplot2 diagnostics (including `message`-class `cli_inform()` ones like
   "Ignoring unknown labels"). `vijDebugPlot()` (see above) is the workaround for surfacing these
   during testing.
+- Text containing a decimal number (e.g. the axis titles "Component 1 (86.6 %)") must be built in the plot
+  function, not in `.run()`: keep numbers in the plot state. jamovi sets R's `OutDec` to the chosen decimal
+  symbol only while drawing (`Analysis$.createImage()`), so text built in `.run()` always has a `.`. The PCA
+  had this bug from 1.1.0 (`5989b66`) until 2026-12-30; each analysis now has a test drawing with
+  `OutDec = ","`. `scales::label_*()` ignore `OutDec` before jamovi 28.12: pass them `decimal.mark`.
 - `vijTitlesAndLabels()`'s optional `plot` argument lets it inspect which of `fill`/`colour`/
   `shape` are actually mapped (minus each layer's `aes_params`) so it only sets a legend title for
   aesthetics really present — skipping this risks ggplot2's "Ignoring unknown labels" diagnostic.

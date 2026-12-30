@@ -1,11 +1,12 @@
 # Colors and titles
 
-The settings below work in the same way in the three vijMulti analyses. An
+The settings below work in the same way in all the vijMulti analyses. An
 analysis only shows those that make sense for its plots.
 
 ## Palette
 
-The palette colors the groups of observations (PCA) or the variables (MCA).
+The palette colors the groups of observations (PCA, discriminant analysis) or
+the variables (MCA).
 
 - **jmv Default** follows the palette chosen in jamovi's settings.
 - **Set**, **Pastel**, **Accent**, **Paired**, **Dark 2** are made for
@@ -30,19 +31,21 @@ alone.
 - **X-Axis** and **Y-Axis** — the title of each axis, its **Size** and its
   **Position** along the axis.
 
-An empty field gives the default title: the name of the **Group** variable
-(PCA) or "Variables" (MCA) for the legend, the dimension and its percentage for
-the axes, such as "Dimension 1 (87.8 %)". Type a space to have no title.
+An empty field gives the default title: the name of the grouping variable (PCA,
+discriminant analysis) or "Variables" (MCA) for the legend, the dimension and
+its percentage for the axes, such as "Dimension 1 (87.8 %)". Type a space to
+have no title.
 
 The axis titles are common to all the plots of an analysis: a title typed here
-replaces the default one on each of them. The PCA's scree plot keeps its own
-titles.
+replaces the default one on each of them. The PCA's scree plot and the
+histograms and densities of the discriminant analysis keep their own titles.
 
 ## Plot Titles & Subtitles
 
 Each plot has its own **Title Text**, **Subtitle Text** and **Caption Text**.
 The field shows `default` when the analysis supplies a text: the name of the
-plot for the title, the normalization or the rotation used for the subtitle.
+plot for the title, the normalization or the rotation used for the subtitle, a
+detail such as "Standard coordinates" for the caption.
 
 - Keep `default` to have this text.
 - Empty the field to have no text.

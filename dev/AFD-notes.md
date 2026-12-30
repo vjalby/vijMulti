@@ -28,8 +28,8 @@ discrim(data = penguins, vars = c("bill_len", "bill_dep", "flipper_len", "body_m
 ## Où on en est
 
 Fait : options, panneau, tableaux, calcul et cas extrêmes, en anglais. Graphiques faits : carte des observations, cercle des corrélations, histogrammes et densités. Classement : matrices de confusion et tableau des observations faits. Tests automatiques
-faits (`tests/testthat/test-discrim.R` : valeurs SPSS, `MASS`, cas limites, 5 images). **Pas de page d'aide ni de
-traduction** pour l'instant.
+faits (`tests/testthat/test-discrim.R` : valeurs SPSS, `MASS`, cas limites, 5 images). Aide faite (`jamovi/docs/discrim.md`, message pour jamovi 27/28).
+**Pas de traduction** pour l'instant.
 
 ## Objectif
 
@@ -132,7 +132,8 @@ Raisons à ne pas rediscuter sans argument nouveau :
   D² au centroïde du groupe prédit et P(>D²) (jamais « p » seul, qu'on prendrait
   pour la probabilité d'appartenance ; khi-deux, ddl = nombre d'axes), comme SPSS : une petite valeur signale une
   observation atypique, même classée avec certitude (manchots, ligne 294 : D² = 16,61, p = 0,0002) ; 100 premières lignes, comme l'ACP
-  et l'ACM. « Misclassified only » : seulement les erreurs. Observations sans groupe : prédites, sans astérisque.
+  et l'ACM. « Misclassified only » : seulement les erreurs,
+  titre « Misclassified Observations » et pas d'astérisque. Observations sans groupe : prédites, sans astérisque.
 - **Test de Box** (décoché, fait) : dans « Matrices », approximation F seule. Un groupe à covariance singulière
   (trop petit, variable constante) : tableau vide et note qui le nomme (SPSS teste les autres groupes).
 - **Enregistrement** (fait) : section « Save », tout à la fin comme dans l'ACP et l'ACM. Groupe prédit, coordonnées (toutes
@@ -190,6 +191,15 @@ Les observations sans groupe sont projetées sur la carte, sans entrer dans le m
   Ne pas passer à `'auto'` : jamovi duplique les lignes et la copie de la ligne 1 s'appelle « 11 », donc
   l'enregistrement écrirait dans la vraie ligne 11 ; et des poids de sondage fausseraient les tests.
 - 50 000 observations : moins de 2 s.
+- Pas de test de normalité (30/12/2026) : l'aide renvoie à Descriptives avec « Split by ». Ne pas renvoyer à celui
+  de MANCOVA, qui porte sur toutes les observations sans tenir compte des groupes. Idée pour plus tard : Q-Q plot
+  des D² intragroupes.
+
+### Écart temporaire avec vijPlots (30/12/2026)
+
+`R/utils.R` a ici une ligne de plus que dans vijPlots : `margin = ggplot2::margin(t = 12)` dans `plot.caption`
+(`vijTitleAndLabelFormat()`), pour détacher la légende du titre de l'axe. À reporter dans vijPlots ; d'ici là, son
+`build.R` signale que les deux fichiers diffèrent.
 
 ## Valeurs de référence (manchots, 4 variables, n = 342)
 

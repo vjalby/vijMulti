@@ -117,10 +117,20 @@ test_that("discrim: classification (SPSS)", {
 
     wrong <- r$classification$obsTable$asDF
     expect_equal(as.character(wrong$obs), c("74", "130", "297", "307"))
-    expect_equal(wrong$predicted, c("Chinstrap *", "Chinstrap *", "Adelie *", "Adelie *"))
+    expect_equal(wrong$predicted, c("Chinstrap", "Chinstrap", "Adelie", "Adelie"))
+    expect_equal(r$classification$obsTable$title, "Misclassified Observations")
+    expect_false("wrong" %in% names(r$classification$obsTable$notes))
     expect_rounded(wrong$dist2[2], 9.459)
     expect_rounded(wrong$p, c(.138, .009, .181, .121))
     expect_rounded(c(wrong$`post:2`[1:2], wrong$`post:1`[3:4]), c(.719, .652, .780, .650))
+})
+
+test_that("discrim: misclassified observations are marked in the full observation table", {
+    table <- run_discrim(showObservations = TRUE)$classification$obsTable
+    expect_equal(table$title, "Classification of Observations")
+    expect_equal(as.character(table$asDF$obs[endsWith(table$asDF$predicted, "*")]), "74")   # first 100 rows
+    expect_true("wrong" %in% names(table$notes))
+    expect_match(table$notes$p$note, "(df = 2)", fixed = TRUE)
 })
 
 #### Classification: comparison with MASS ####
@@ -257,6 +267,7 @@ test_that("discrim: group of a single observation", {
     r <- run_discrim(single, showCrossVal = TRUE, showBoxTest = TRUE, showGroupStats = TRUE)
     expect_equal(r$classification$confusionTable$asDF$n[4], 101)
     expect_equal(r$classification$crossValTable$asDF$n[4], 100)
+    expect_equal(names(r$classification$crossValTable$notes), c("method", "excluded"))
     expect_true(is.na(r$matrices$boxTable$asDF$M))
 })
 
@@ -290,6 +301,19 @@ test_that("discrim: variable and group names with special characters", {
     expect_equal(r$classification$confusionTable$asDF$group, c("Total", "{n}", "a, b *", "Total"))
 })
 
+test_that("discrim: help message as long as a variable is missing (before jamovi 29)", {
+    skip_if(tryCatch(utils::packageVersion("jmv") >= "29", error = function(e) FALSE), "help pages instead (jamovi 29+)")
+    help <- function(...) {
+        options <- vijMulti:::discrimOptions$new(...)
+        analysis <- vijMulti:::discrimClass$new(options = options, data = testData)
+        analysis$init()
+        unlist(lapply(analysis$results$items, function(item) if (inherits(item, "Html")) item$content))
+    }
+    expect_match(help(vars = penguinVars), "Canonical Discriminant Analysis")
+    expect_match(help(groupVar = "species"), "Canonical Discriminant Analysis")
+    expect_null(help(vars = penguinVars, groupVar = "species"))
+})
+
 #### Plots ####
 
 test_that("discrim: observation plot", {
@@ -311,4 +335,16 @@ test_that("discrim: histograms and densities", {
     r <- run_discrim(showHistograms = TRUE, showDensities = TRUE)
     expect_plot_snapshot("discrim-histPlot", r$plots$histPlot)
     expect_plot_snapshot("discrim-densPlot", r$plots$densPlot)
+})
+
+test_that("discrim: the axis titles follow the decimal symbol of jamovi", {
+    r <- run_discrim(showVarPlot = TRUE)
+    # As jamovi does: OutDec is set while drawing, not during .run()
+    outDec <- options(OutDec = ",")
+    on.exit(options(outDec))
+    for (image in list(r$plots$obsPlot, r$plots$varPlot)) {
+        plot <- suppressMessages(image$plot$fun())
+        expect_match(plot$labels$x, "Function 1 \\(86,6\\s?%")
+        expect_match(plot$labels$y, "Function 2 \\(13,4\\s?%")
+    }
 })

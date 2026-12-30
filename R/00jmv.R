@@ -22,4 +22,11 @@
         `year`=2026, 
         `title`="GPArotation: Gradient Projection Factor Rotation", 
         `publisher`="[R package]. Retrieved from https://cran.r-project.org/package=GPArotation", 
-        `url`="https://cran.r-project.org/package=GPArotation"))
+        `url`="https://cran.r-project.org/package=GPArotation"), 
+    `mass`=list(
+        `type`="book", 
+        `author`="Venables, W. N., & Ripley, B. D.", 
+        `year`=2002, 
+        `title`="Modern Applied Statistics with S", 
+        `publisher`="(4th ed.). Springer. Retrieved from https://www.stats.ox.ac.uk/pub/MASS4/", 
+        `url`="https://www.stats.ox.ac.uk/pub/MASS4/"))

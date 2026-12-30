@@ -20,8 +20,10 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             length(self$options$vars) > 0 && !is.null(self$options$groupVar)
         },
         .init = function() {
-            if (!private$.isReady())
+            if (!private$.isReady()) {
+                private$.showHelpMessage()
                 return()
+            }
             # Layout from the declared levels. .run() rebuilds the rows and hides the extra columns
             # when fewer groups or functions are left
             groups <- levels(self$data[[self$options$groupVar]])
@@ -123,9 +125,11 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (self$options$showConfusion)
                 private$.fillConfusionTable(classification$confusionTable, group,
                                             private$.classify(res, prior), groupIds)
-            if (self$options$showCrossVal)
+            if (self$options$showCrossVal) {
+                classification$crossValTable$setNote("method", .("Leave-one-out cross-validation"))
                 private$.fillConfusionTable(classification$crossValTable, group,
                                             private$.crossValidate(X, group, res, prior), groupIds)
+            }
 
             # All the complete observations, with or without a group, in the order of the data
             obs <- rownames(self$data)[complete]
@@ -448,16 +452,13 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (axes[1] == axes[2])
                 vijErrorMessage(self, .("X-Axis and Y-Axis cannot be equal."))
 
-            propVar <- round(100 * res$eigenvalues / sum(res$eigenvalues), 1)
-            axisNames <- vapply(axes, function(i) jmvcore::format(.("Function {n} ({perc} %)"), n = i, perc = propVar[i]),
-                                FUN.VALUE = character(1))
+            axisPerc <- round(100 * res$eigenvalues / sum(res$eigenvalues), 1)[axes]
 
             if (self$options$showVarPlot)
                 self$results$plots$varPlot$setState(list(
                     varData = data.frame(x = unname(res$totalCor[, axes[1]]), y = unname(res$totalCor[, axes[2]]),
                                          label = private$.getVarNames()),
-                    dim1name = axisNames[1],
-                    dim2name = axisNames[2]
+                    axisPerc = axisPerc
                 ))
             if (!self$options$showObsPlot)
                 return()
@@ -473,8 +474,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 obsData = data.frame(x = unname(scores[, 1]), y = unname(scores[, 2]),
                                      group = factor(c(rep(NA, nrow(extra)), as.character(group)), levels = levels(group))),
                 groupVarName = private$.getVarName(self$options$groupVar),
-                dim1name = axisNames[1],
-                dim2name = axisNames[2]
+                axisPerc = axisPerc
             ))
         },
         # Total correlations between the variables and the functions, as in the PCA variable plot
@@ -504,7 +504,9 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 ggplot2::coord_fixed(xlim = c(-1.02, 1.02), ylim = c(-1.02, 1.02))
 
             # Titles & Labels
-            defaults <- list(title = .("Correlation Circle"), x = state$dim1name, y = state$dim2name)
+            axisTitles <- private$.axisTitles(state$axisPerc)
+            defaults <- list(title = .("Correlation Circle"),
+                             caption = .("Total correlations between variables and functions"), x = axisTitles[1], y = axisTitles[2])
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "var", plot = plot) +
                 vijTitleAndLabelFormat(self$options, showLegend = FALSE) + private$.panelTheme()
 
@@ -540,6 +542,12 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         },
         # Contour of the bivariate normal distribution with the mean and covariance matrix of the
         # group. NULL when it doesn't exist (less than 3 observations, or aligned points)
+        # Called while drawing, not in .run(): jamovi sets the decimal symbol (OutDec) only while drawing
+        .axisTitles = function(axisPerc) {
+            axes <- c(self$options$xaxis, self$options$yaxis)
+            vapply(1:2, function(i) jmvcore::format(.("Function {n} ({perc} %)"), n = axes[i], perc = axisPerc[i]),
+                   FUN.VALUE = character(1))
+        },
         .ellipse = function(data, level) {
             if (nrow(data) < 3)
                 return(NULL)
@@ -612,8 +620,9 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 else
                     caption <- .("Classification regions based on equal prior probabilities")
             }
+            axisTitles <- private$.axisTitles(state$axisPerc)
             defaults <- list(title = .("Observation Plot"), caption = caption, legend = state$groupVarName,
-                             x = state$dim1name, y = state$dim2name)
+                             x = axisTitles[1], y = axisTitles[2])
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "obs", plot = plot) +
                 vijTitleAndLabelFormat(self$options) + private$.panelTheme()
 
@@ -750,6 +759,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             for (i in seq_along(groups))
                 self$results$classification$obsTable$addColumn(
                     paste0("post:", i), title = groups[i], superTitle = .("Posterior Probabilities"), type = "number", format = "zto")
+            if (self$options$showMisclassified)
+                self$results$classification$obsTable$setTitle(.("Misclassified Observations"))
         },
         # groupIds: positions of the remaining groups among the declared levels
         .hideExtraColumns = function(nFun, groupIds) {
@@ -908,7 +919,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             } else {
                 table$setRow(rowNo = 1, values = list(M = "", F = "", df1 = "", df2 = "", p = ""))
                 table$setNote("singular", jmvcore::format(
-                    .("The test cannot be computed: singular covariance matrix in the following group(s): {groups}"),
+                    .("The test cannot be computed: singular covariance matrix in the following group(s): {groups}."),
                     groups = paste(box$singular, collapse = ", ")))
             }
         },
@@ -932,7 +943,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         .fillClassFunTable = function(table, coef, groupIds) {
             for (i in seq_len(nrow(coef)))
                 table$setRow(rowNo = i, values = stats::setNames(as.list(unname(coef[i, ])), paste0("coef:", groupIds)))
-            table$setNote("fisher", .("Fisher's linear discriminant functions. The constant includes the prior probability"))
+            table$setNote("fisher", .("Fisher's linear discriminant functions. The constant includes the logarithm of the prior probability."))
         },
         # posterior: one row per observation (NA: not classified), one column per group
         .fillConfusionTable = function(table, group, posterior, groupIds) {
@@ -949,7 +960,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             if (any(!ok))
                 table$setNote("excluded", jmvcore::format(
-                    .("{n} observation(s) could not be classified without being used in the model"), n = sum(!ok)))
+                    .("{n} observation(s) could not be classified without being used in the model."), n = sum(!ok)))
         },
         # Squared distance to the centroid of the predicted group, and share of this group expected to
         # be farther from it (normal distribution)
@@ -1001,7 +1012,9 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 rows <- rows[1:100]
 
             actual <- ifelse(is.na(group), vijLabelNA(self)(NA), as.character(group))
-            label <- paste0(levels(group)[predicted], ifelse(wrong, " *", ""))
+            # No mark when all the rows are misclassified: the title of the table says it
+            marked <- wrong & !self$options$showMisclassified
+            label <- paste0(levels(group)[predicted], ifelse(marked, " *", ""))
             table$deleteRows()
             for (i in rows)
                 table$addRow(rowKey = i, values = c(
@@ -1010,9 +1023,12 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             if (self$options$showMisclassified && length(rows) == 0)
                 table$setNote("none", .("No misclassified observation"))
-            if (length(rows) > 0)
-                table$setNote("dist2", .("D²: squared Mahalanobis distance to the group centroid. P(>D²): expected proportion of the group farther from its centroid"))
-            if (any(wrong[rows]))
+            if (length(rows) > 0) {
+                table$setNote("dist2", .("D²: squared Mahalanobis distance to the centroid of the predicted group, in the discriminant space."))
+                table$setNote("p", jmvcore::format(
+                    .("P(>D²): upper-tail probability of the chi-square distribution (df = {df})."), df = nFun))
+            }
+            if (any(marked[rows]))
                 table$setNote("wrong", .("* Misclassified observation"))
             if (limited)
                 table$setNote("100", if (self$options$showMisclassified)
@@ -1027,6 +1043,18 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 for (i in seq_len(nrow(M)))
                     table$setRow(rowNo = i, values = stats::setNames(as.list(unname(M[i, ])), paste0(prefix, ":", seq_len(ncol(M)))))
             }
+        },
+        .showHelpMessage = function() {
+            helpMsg <- .('<p>This module computes <strong>Canonical Discriminant Analysis</strong> (linear discriminant analysis) for several continuous variables and a grouping variable. Computations are based on <tt>MASS::lda</tt> function.</p>
+<p>The discriminant functions are the combinations of the variables that best separate the groups. Scores have a mean of 0 and a pooled within-group variance of 1.</p>
+<ul>
+<li><strong>Observations without a group</strong> are not used to compute the functions, but they are plotted and classified.</li>
+<li><strong>Correlations with Functions:</strong> within-group correlations are the structure matrix of SPSS. The correlation circle shows the total correlations.</li>
+<li><strong>Prior Probabilities</strong> only change the classification, not the functions.</li>
+<li><strong>Cross-validation</strong> classifies each observation with functions computed without it (leave-one-out).</li>
+</ul>
+<p>A sample file is included at Open > Data Library > vijMulti > Penguins</p>')
+            vijHelpMessage(self, helpMsg)
         }
     )
 )

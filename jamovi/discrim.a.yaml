@@ -441,7 +441,7 @@ options:
     - name: varCaptionText
       title: Variables
       type: String
-      default: ''
+      default: 'default'
 
     - name: histCaptionText
       title: Histograms

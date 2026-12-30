@@ -56,7 +56,7 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             subtitleFontSize = 12,
             subtitleFontFace = "plain",
             obsCaptionText = "default",
-            varCaptionText = "",
+            varCaptionText = "default",
             histCaptionText = "",
             densCaptionText = "",
             captionAlign = "1",
@@ -383,7 +383,7 @@ discrimOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             private$..varCaptionText <- jmvcore::OptionString$new(
                 "varCaptionText",
                 varCaptionText,
-                default="")
+                default="default")
             private$..histCaptionText <- jmvcore::OptionString$new(
                 "histCaptionText",
                 histCaptionText,
@@ -726,7 +726,9 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 options=options,
                 name="",
-                title="Canonical Discriminant Analysis")
+                title="Canonical Discriminant Analysis",
+                refs=list(
+                    "mass"))
             self$add(jmvcore::Table$new(
                 options=options,
                 name="casesTable",
@@ -1584,7 +1586,7 @@ discrim <- function(
     subtitleFontSize = 12,
     subtitleFontFace = "plain",
     obsCaptionText = "default",
-    varCaptionText = "",
+    varCaptionText = "default",
     histCaptionText = "",
     densCaptionText = "",
     captionAlign = "1",
