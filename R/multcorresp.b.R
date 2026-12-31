@@ -634,41 +634,15 @@ multcorrespClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             return(private$.mainplot(plotType = 'obs', image, ggtheme, theme))
         },
         .saveCoordinates = function(coord, type) {
-            if (self$options$obsCoordOV && self$results$obsCoordOV$isNotFilled()) {
-                nDim <- self$options$dimNum
-                keys <- seq_len(nDim)
-                measureTypes <- rep("continuous", nDim)
-
-                titles <- vapply(keys, function(k) jmvcore::format(.("Dim {n}"), n = k), character(1))
-
-                methodStr <- switch(self$options$method,
-                                    "Indicator" = .("Indicator matrix"),
-                                    "Burt" = .("Burt matrix"))
-
-                if (type == "principal")
-                    descriptionString <- jmvcore::format(.("MCA Principal Coordinates ({method})"), method = methodStr)
-                else
-                    descriptionString <- jmvcore::format(.("MCA Standard Coordinates ({method})"), method = methodStr)
-
-
-                descriptions <- character(length(keys))
-                for (i in keys) {
-                    descriptions[i] <- descriptionString
-                }
-
-                self$results$obsCoordOV$set(
-                    keys=keys,
-                    titles=titles,
-                    descriptions=descriptions,
-                    measureTypes=measureTypes
-                )
-
-                self$results$obsCoordOV$setRowNums(rownames(coord))
-
-                for (i in seq_len(nDim))
-                    self$results$obsCoordOV$setValues(index=i, coord[, i])
-            }
-
+            methodStr <- switch(self$options$method,
+                                "Indicator" = .("Indicator matrix"),
+                                "Burt" = .("Burt matrix"))
+            if (type == "principal")
+                description <- jmvcore::format(.("MCA Principal Coordinates ({method})"), method = methodStr)
+            else
+                description <- jmvcore::format(.("MCA Standard Coordinates ({method})"), method = methodStr)
+            titles <- vapply(seq_len(self$options$dimNum), function(k) jmvcore::format(.("Dim {n}"), n = k), character(1))
+            vijSaveColumns(self, "obsCoordOV", coord, rownames(coord), titles, description)
         },
         .showHelpMessage = function() {
             helpMsg <- .('<p>This module computes <strong>Multiple Correspondence Analysis (MCA)</strong> for several categorical variables. Computations are based on <a href = "https://CRAN.R-project.org/package=ca" target="_blank">ca package</a> by M. Greenacre, O. Nenadic, M. Friendly.</p>

@@ -1064,33 +1064,20 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         },
         # Columns added to the data. obs: row names, one row per complete observation
         .saveOutputs = function(obs, scores, posterior, typicality, groups, groupIds) {
-            save <- function(name, keys, titles, description, columns, measureType = "continuous") {
-                output <- self$results[[name]]
-                if (!self$options[[name]] || !output$isNotFilled())
-                    return()
-                n <- length(keys)
-                output$set(keys = keys, titles = titles, descriptions = rep(description, n),
-                           measureTypes = rep(measureType, n))
-                output$setRowNums(obs)
-                for (i in seq_len(n))
-                    output$setValues(index = i, columns[[i]])
-            }
-            toList <- function(M) lapply(seq_len(ncol(M)), function(j) unname(M[, j]))
-
             if (self$options$prior == "proportional")
                 description <- .("Canonical Discriminant Analysis (prior probabilities proportional to group sizes)")
             else
                 description <- .("Canonical Discriminant Analysis (equal prior probabilities)")
 
-            save("predictedOV", 1, .("Predicted group"), description,
-                 list(factor(groups[typicality$predicted], levels = groups)), "nominal")
-            save("scoresOV", seq_len(ncol(scores)),
-                 vapply(seq_len(ncol(scores)), function(i) jmvcore::format(.("Score {n}"), n = i), character(1)),
-                 .("Canonical Discriminant Analysis"), toList(scores))
-            save("posteriorOV", groupIds,
-                 vapply(groups, function(x) jmvcore::format("P({group})", group = x), character(1), USE.NAMES = FALSE),
-                 description, toList(posterior))
-            save("distanceOV", 1:2, c("D²", "P(>D²)"), description, list(typicality$dist2, typicality$p))
+            vijSaveColumns(self, "predictedOV", list(factor(groups[typicality$predicted], levels = groups)), obs,
+                           .("Predicted group"), description, measureType = "nominal")
+            vijSaveColumns(self, "scoresOV", scores, obs,
+                           vapply(seq_len(ncol(scores)), function(i) jmvcore::format(.("Score {n}"), n = i), character(1)),
+                           .("Canonical Discriminant Analysis"))
+            vijSaveColumns(self, "posteriorOV", posterior, obs,
+                           vapply(groups, function(x) jmvcore::format("P({group})", group = x), character(1), USE.NAMES = FALSE),
+                           description, keys = groupIds)
+            vijSaveColumns(self, "distanceOV", list(typicality$dist2, typicality$p), obs, c("D²", "P(>D²)"), description)
         },
         # obs: row names, group: actual groups (NA: none), posterior: one column per group
         .fillObservationTable = function(table, obs, group, posterior, typicality, nFun, groupIds) {

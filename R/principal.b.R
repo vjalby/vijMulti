@@ -714,43 +714,19 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             ))
         },
         .saveCoordinates = function(coord, norm, rotation, rotationStr) {
-            if (self$options$obsCoordOV && self$results$obsCoordOV$isNotFilled()) {
-                nDim <- self$options$dimNum
-                keys <- 1:nDim
-                measureTypes <- rep("continuous", nDim)
-
-                #titles <- paste(.("Dim"), keys)
-                titles <- vapply(keys, function(k) jmvcore::format(.("Dim {n}"), n = k), character(1))
-                descriptions <- character(length(keys))
-
-                if (norm == "principal") {
-                    if (rotation == "none")
-                        descriptionString <- .("PCA Principal Coordinates")
-                    else
-                        descriptionString <- jmvcore::format(.("PCA Principal Coordinates ({rot})"), rot = rotationStr)
-                } else {
-                    if (rotation == "none")
-                        descriptionString <- .("PCA Standard Coordinates")
-                    else
-                        descriptionString <-jmvcore::format(.("PCA Standard Coordinates ({rot})"), rot = rotationStr)
-                }
-
-                for (i in keys) {
-                    descriptions[i] <- descriptionString
-                }
-
-                self$results$obsCoordOV$set(
-                    keys=keys,
-                    titles=titles,
-                    descriptions=descriptions,
-                    measureTypes=measureTypes
-                )
-
-                self$results$obsCoordOV$setRowNums(rownames(coord))
-
-                for (i in 1:nDim)
-                    self$results$obsCoordOV$setValues(index=i, coord[, i])
+            if (norm == "principal") {
+                if (rotation == "none")
+                    description <- .("PCA Principal Coordinates")
+                else
+                    description <- jmvcore::format(.("PCA Principal Coordinates ({rot})"), rot = rotationStr)
+            } else {
+                if (rotation == "none")
+                    description <- .("PCA Standard Coordinates")
+                else
+                    description <- jmvcore::format(.("PCA Standard Coordinates ({rot})"), rot = rotationStr)
             }
+            titles <- vapply(seq_len(self$options$dimNum), function(k) jmvcore::format(.("Dim {n}"), n = k), character(1))
+            vijSaveColumns(self, "obsCoordOV", coord, rownames(coord), titles, description)
         },
         .showHelpMessage = function() {
             helpMsg <- .('<p>This module computes <strong>Principal Component Analysis (PCA)</strong> for several continuous variables. Computations are based on <tt>stats::prcomp</tt> function.</p>

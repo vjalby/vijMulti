@@ -139,6 +139,9 @@ replaces the `.getVarName()` method of the four analyses, and `vijPanelTheme()` 
 plots but the PCA scree plot and the MCA discrimination measures: 0.5 wide everywhere, instead of 1 in the PCA,
 CA and MCA (user's choice, no parameter).
 
+Helpers specific to vijMulti go to `R/utilsMulti.R` (tests in `test-utilsMulti.R`), never to `utils.R`:
+`vijSaveColumns()`, used by the PCA, the MCA and `discrim` to save columns in the data set.
+
 ### No theme or font options (removed in 1.2.1)
 
 `plotTheme`/`fontFamily` options and a "Theme" UI section, ported from vijPlots, shipped in 1.2.0
