@@ -628,7 +628,7 @@ correspClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 ggplot2::guides(color = "none", shape = "none")
 
             # Plot frame
-            plot <- plot + ggplot2::theme(axis.line = ggplot2::element_line(linewidth = 0), panel.border = ggplot2::element_rect(color = "black", fill = NA, linewidth = 1))
+            plot <- plot + vijPanelTheme()
 
             # Plot title
             title <- switch(plotType,

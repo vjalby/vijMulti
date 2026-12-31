@@ -57,7 +57,7 @@
 <polyline points='169.04,268.49 321.07,450.96 535.42,196.01 ' style='stroke-width: 1.55; stroke: #A8A8A8; stroke-linecap: butt;' />
 <line x1='130.70' y1='336.13' x2='554.69' y2='336.13' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
 <line x1='279.85' y1='517.04' x2='279.85' y2='64.93' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
-<rect x='130.70' y='64.93' width='423.99' height='452.11' style='stroke-width: 2.13;' />
+<rect x='130.70' y='64.93' width='423.99' height='452.11' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='130.70,517.04 130.70,64.93 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

@@ -56,7 +56,7 @@
 <text x='278.03' y='98.57' text-anchor='middle' style='font-size: 12.00px; fill: #E8B453; font-family: sans;' textLength='28.00px' lengthAdjust='spacingAndGlyphs'>Work</text>
 <line x1='162.12' y1='336.13' x2='523.28' y2='336.13' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
 <line x1='289.16' y1='517.04' x2='289.16' y2='64.93' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
-<rect x='162.12' y='64.93' width='361.16' height='452.11' style='stroke-width: 2.13;' />
+<rect x='162.12' y='64.93' width='361.16' height='452.11' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='162.12,517.04 162.12,64.93 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

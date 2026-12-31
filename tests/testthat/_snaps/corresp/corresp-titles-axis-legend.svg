@@ -51,7 +51,7 @@
 <text x='348.98' y='361.33' text-anchor='middle' style='font-size: 12.00px; fill: #FF0000; font-family: sans;' textLength='39.36px' lengthAdjust='spacingAndGlyphs'>Alcohol</text>
 <line x1='68.88' y1='332.36' x2='705.06' y2='332.36' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
 <line x1='365.42' y1='494.34' x2='365.42' y2='64.93' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
-<rect x='68.88' y='64.93' width='636.17' height='429.41' style='stroke-width: 2.13;' />
+<rect x='68.88' y='64.93' width='636.17' height='429.41' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='68.88,494.34 68.88,64.93 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

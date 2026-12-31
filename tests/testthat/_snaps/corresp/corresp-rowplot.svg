@@ -39,7 +39,7 @@
 <text x='641.11' y='89.60' text-anchor='middle' style='font-size: 12.00px; fill: #0000FF; font-family: sans;' textLength='60.70px' lengthAdjust='spacingAndGlyphs'>Secretaries</text>
 <line x1='68.88' y1='286.33' x2='705.06' y2='286.33' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
 <line x1='371.35' y1='517.04' x2='371.35' y2='64.93' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
-<rect x='68.88' y='64.93' width='636.17' height='452.11' style='stroke-width: 2.13;' />
+<rect x='68.88' y='64.93' width='636.17' height='452.11' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='68.88,517.04 68.88,64.93 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

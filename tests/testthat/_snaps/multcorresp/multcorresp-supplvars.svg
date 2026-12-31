@@ -60,7 +60,7 @@
 <text x='254.93' y='323.58' text-anchor='middle' style='font-size: 12.00px; font-style: italic; fill: #4CA552; font-family: sans;' textLength='25.35px' lengthAdjust='spacingAndGlyphs'>Rent</text>
 <line x1='123.16' y1='337.31' x2='552.89' y2='337.31' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
 <line x1='273.46' y1='517.04' x2='273.46' y2='64.93' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
-<rect x='123.16' y='64.93' width='429.73' height='452.11' style='stroke-width: 2.13;' />
+<rect x='123.16' y='64.93' width='429.73' height='452.11' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='123.16,517.04 123.16,64.93 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

@@ -375,7 +375,7 @@
 <polygon points='468.05,399.19 473.73,399.19 473.73,393.50 468.05,393.50 ' style='stroke-width: 1.03; stroke: none; fill: #000000;' />
 <line x1='175.06' y1='316.50' x2='588.88' y2='316.50' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
 <line x1='348.14' y1='517.04' x2='348.14' y2='64.93' style='stroke-width: 1.55; stroke-dasharray: 8.28,8.28; stroke-linecap: butt;' />
-<rect x='175.06' y='64.93' width='413.82' height='452.11' style='stroke-width: 2.13;' />
+<rect x='175.06' y='64.93' width='413.82' height='452.11' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='175.06,517.04 175.06,64.93 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

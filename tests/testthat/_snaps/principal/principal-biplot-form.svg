@@ -200,7 +200,7 @@
 <text x='282.58' y='210.47' text-anchor='middle' style='font-size: 12.00px; font-weight: bold; fill: #377EB8; font-family: sans;' textLength='68.04px' lengthAdjust='spacingAndGlyphs'>Sepal_Width</text>
 <text x='383.18' y='291.76' text-anchor='middle' style='font-size: 12.00px; font-weight: bold; fill: #377EB8; font-family: sans;' textLength='70.73px' lengthAdjust='spacingAndGlyphs'>Petal_Length</text>
 <text x='371.34' y='271.26' text-anchor='middle' style='font-size: 12.00px; font-weight: bold; fill: #377EB8; font-family: sans;' textLength='64.70px' lengthAdjust='spacingAndGlyphs'>Petal_Width</text>
-<rect x='75.30' y='44.22' width='512.23' height='472.82' style='stroke-width: 2.13;' />
+<rect x='75.30' y='44.22' width='512.23' height='472.82' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='75.30,517.04 75.30,44.22 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

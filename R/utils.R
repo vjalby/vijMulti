@@ -230,6 +230,12 @@ vijTitlesAndLabels = function(options, defaults = list(), plotType = '', plot = 
     return(ggplot2::labs(!!!labsArgs))
 }
 
+# Frame around the panels, in place of the axis lines
+vijPanelTheme = function() {
+    ggplot2::theme(axis.line = ggplot2::element_line(linewidth = 0),
+                   panel.border = ggplot2::element_rect(color = "black", fill = NA, linewidth = 0.5))
+}
+
 vijTitleAndLabelFormat = function(options, showLegend = TRUE) {
     horizontal <- options[["horizontal"]]  %||% FALSE
     if (showLegend) {

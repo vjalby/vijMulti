@@ -500,7 +500,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             defaults <- list(title = .("Correlation Circle"),
                              caption = .("Total correlations between variables and functions"), x = axisTitles[1], y = axisTitles[2])
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "var", plot = plot) +
-                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + private$.panelTheme()
+                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + vijPanelTheme()
 
             vijDebugPlot(self, plot)
 
@@ -620,7 +620,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             defaults <- list(title = .("Observation Plot"), caption = private$.regionsCaption(), legend = state$groupVarName,
                              x = axisTitles[1], y = axisTitles[2])
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "obs", plot = plot) +
-                vijTitleAndLabelFormat(self$options) + private$.panelTheme()
+                vijTitleAndLabelFormat(self$options) + vijPanelTheme()
 
             vijDebugPlot(self, plot)
 
@@ -681,7 +681,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             defaults <- list(title = .("Observation Plot"), caption = private$.regionsCaption(),
                              x = private$.axisTitles(state$axisPerc), y = state$groupVarName)
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "obs", plot = plot) +
-                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + private$.panelTheme()
+                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + vijPanelTheme()
 
             vijDebugPlot(self, plot)
 
@@ -706,7 +706,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                              caption = .("Total correlations between variables and functions"),
                              x = private$.axisTitles(state$axisPerc))
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "var", plot = plot) +
-                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + private$.panelTheme()
+                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + vijPanelTheme()
 
             vijDebugPlot(self, plot)
 
@@ -725,10 +725,6 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             }
             list(scores = toLong(state$scores, state$group),
                  centroids = toLong(state$centroids, rownames(state$centroids)))
-        },
-        .panelTheme = function() {
-            ggplot2::theme(axis.line = ggplot2::element_line(linewidth = 0),
-                           panel.border = ggplot2::element_rect(color = "black", fill = NA, linewidth = 0.5))
         },
         # The X/Y-Axis titles typed by the user are meant for the observation plot: not used in the
         # histograms and densities (font size and position still apply)
@@ -760,7 +756,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             # Titles & Labels
             defaults <- list(title = .("Histograms of Canonical Scores"))
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "hist", plot = plot) +
-                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + private$.panelTheme() + private$.distributionLabs()
+                vijTitleAndLabelFormat(self$options, showLegend = FALSE) + vijPanelTheme() + private$.distributionLabs()
 
             vijDebugPlot(self, plot)
 
@@ -798,7 +794,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             # Titles & Labels
             defaults <- list(title = .("Densities of Canonical Scores"), legend = image$state$groupVarName)
             plot <- plot + vijTitlesAndLabels(self$options, defaults, plotType = "dens", plot = plot) +
-                vijTitleAndLabelFormat(self$options) + private$.panelTheme() + private$.distributionLabs()
+                vijTitleAndLabelFormat(self$options) + vijPanelTheme() + private$.distributionLabs()
 
             vijDebugPlot(self, plot)
 

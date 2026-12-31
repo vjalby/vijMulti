@@ -254,7 +254,7 @@
 <text x='573.09' y='213.13' text-anchor='middle' style='font-size: 10.00px; fill: #E41A1C; font-family: sans;' textLength='36.68px' lengthAdjust='spacingAndGlyphs'>virginica</text>
 <text x='485.97' y='357.76' text-anchor='middle' style='font-size: 10.00px; fill: #E41A1C; font-family: sans;' textLength='36.68px' lengthAdjust='spacingAndGlyphs'>virginica</text>
 <text x='450.00' y='202.31' text-anchor='middle' style='font-size: 10.00px; fill: #E41A1C; font-family: sans;' textLength='36.68px' lengthAdjust='spacingAndGlyphs'>virginica</text>
-<rect x='125.85' y='44.22' width='512.23' height='472.82' style='stroke-width: 2.13;' />
+<rect x='125.85' y='44.22' width='512.23' height='472.82' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='125.85,517.04 125.85,44.22 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

@@ -51,7 +51,7 @@
 <text x='251.46' y='91.40' text-anchor='middle' style='font-size: 12.00px; font-weight: bold; fill: #377EB8; font-family: sans;' textLength='68.04px' lengthAdjust='spacingAndGlyphs'>Sepal_Width</text>
 <text x='584.42' y='288.60' text-anchor='middle' style='font-size: 12.00px; font-weight: bold; fill: #377EB8; font-family: sans;' textLength='70.73px' lengthAdjust='spacingAndGlyphs'>Petal_Length</text>
 <text x='587.43' y='262.28' text-anchor='middle' style='font-size: 12.00px; font-weight: bold; fill: #377EB8; font-family: sans;' textLength='64.70px' lengthAdjust='spacingAndGlyphs'>Petal_Width</text>
-<rect x='150.56' y='44.22' width='472.82' height='472.82' style='stroke-width: 2.13;' />
+<rect x='150.56' y='44.22' width='472.82' height='472.82' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='150.56,517.04 150.56,44.22 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

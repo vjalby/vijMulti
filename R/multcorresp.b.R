@@ -588,8 +588,7 @@ multcorrespClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             }
 
             # Plot frame & coord
-            plot <- plot + ggplot2::theme(axis.line = ggplot2::element_line(linewidth = 0),
-                                          panel.border = ggplot2::element_rect(color = "black", fill = NA, linewidth = 1))
+            plot <- plot + vijPanelTheme()
             plot <- plot + ggplot2::coord_fixed()
 
             #### Plot title ####

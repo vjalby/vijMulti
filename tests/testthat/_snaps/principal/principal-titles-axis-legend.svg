@@ -188,7 +188,7 @@
 <circle cx='457.07' cy='247.09' r='3.72' style='stroke-width: 1.03; stroke: #E8B453; fill: #E8B453;' />
 <circle cx='448.28' cy='203.12' r='3.72' style='stroke-width: 1.03; stroke: #E8B453; fill: #E8B453;' />
 <circle cx='423.86' cy='264.47' r='3.72' style='stroke-width: 1.03; stroke: #E8B453; fill: #E8B453;' />
-<rect x='167.36' y='64.93' width='429.20' height='396.19' style='stroke-width: 2.13;' />
+<rect x='167.36' y='64.93' width='429.20' height='396.19' style='stroke-width: 1.07;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <polyline points='167.36,461.12 167.36,64.93 ' style='stroke-width: 0.00; stroke: #333333; stroke-linecap: butt;' />

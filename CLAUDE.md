@@ -134,8 +134,10 @@ alone. Some of their helpers are unused here (`vijVar()`, `vijOneColorOfPalette(
 `vijFormatCount()`, `lastColor` of `vijColorScale()`): keep them. The vijPlots-only helpers
 (`vijGridLines()`, `vijHideAxis()`, `vijNudgePosition()`) are in vijPlots' `R/utilsPlots.R`, not copied.
 Temporary exceptions, to copy to vijPlots (its `CLAUDE.md` has a note): `margin = ggplot2::margin(t = 12)` in
-`plot.caption` (2026-12-30, space above the caption), and `vijGetVarName()` with its test (2026-12-31), which
-replaces the `.getVarName()` method of the four analyses.
+`plot.caption` (2026-12-30, space above the caption), `vijGetVarName()` with its test (2026-12-31), which
+replaces the `.getVarName()` method of the four analyses, and `vijPanelTheme()` (2026-12-31), the frame of all the
+plots but the PCA scree plot and the MCA discrimination measures: 0.5 wide everywhere, instead of 1 in the PCA,
+CA and MCA (user's choice, no parameter).
 
 ### No theme or font options (removed in 1.2.1)
 
