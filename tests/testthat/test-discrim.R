@@ -300,6 +300,16 @@ test_that("discrim: a group without complete observations is ignored", {
     expect_equal(names(r$classification$classFunTable$asDF), c("var", "coef:1", "coef:3"))
 })
 
+test_that("discrim: fewer functions than expected (aligned centroids)", {
+    base <- scale(as.matrix(iris[1:50, 1:2]), scale = FALSE)
+    data <- as.data.frame(rbind(base, sweep(base, 2, c(-1, -2)), sweep(base, 2, c(-2, -4))))
+    data$group <- factor(rep(c("a", "b", "c"), each = 50))
+    r <- run_discrim(data, names(data)[1:2], "group", showObsPlot = FALSE, showVarPlot = FALSE)
+    expect_equal(r$functions$eigenTable$rowCount, 1)
+    visible <- vapply(r$functions$stdCoefTable$columns, function(column) column$visible, NA)
+    expect_equal(names(visible)[visible], c("var", "fun:1"))
+})
+
 test_that("discrim: group of a single observation", {
     complete <- testData[complete.cases(testData[penguinVars]), ]
     single <- complete[c(1:50, 152:153, which(complete$species == "Chinstrap")[1:50]), ]

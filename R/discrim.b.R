@@ -76,10 +76,15 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             matrices <- self$results$matrices
             functions <- self$results$functions
 
-            private$.initRows(levels(group), res$nFun)
             # Position of the groups among the declared levels: the columns of the confusion matrices
-            groupIds <- match(levels(group), levels(self$data[[groupVar]]))
-            private$.hideExtraColumns(res$nFun, groupIds)
+            allGroups <- levels(self$data[[groupVar]])
+            groupIds <- match(levels(group), allGroups)
+            # Tables laid out by .init() for all the declared groups: only changed when some groups are
+            # not used, or when there are fewer functions than expected (aligned centroids)
+            if (!identical(levels(group), allGroups) || res$nFun < min(length(allGroups) - 1, length(vars))) {
+                private$.initRows(levels(group), res$nFun)
+                private$.hideExtraColumns(res$nFun, groupIds)
+            }
 
             if (self$options$showGroupStats)
                 private$.fillGroupStatsTable(descriptives$groupStatsTable, X, group)
@@ -875,7 +880,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             functions <- self$results$functions
             classification <- self$results$classification
 
-            setRows <- function(table, n) {
+            # Rows are only created again if their number has changed (adding rows is slow in jmvcore)
+            setRowCount <- function(table, n) {
                 if (table$rowCount == n)
                     return()
                 table$deleteRows()
@@ -888,7 +894,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             # Case summary
             if (self$options$showCases) {
                 table <- self$results$casesTable
-                setRows(table, 5)
+                setRowCount(table, 5)
                 table$setRow(rowNo = 1, values = list(cases = .("Total")))
                 table$setRow(rowNo = 2, values = list(cases = .("Excluded (missing values in the variables)")))
                 table$setRow(rowNo = 3, values = list(cases = .("Complete")))
@@ -898,13 +904,13 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             # groupMeans, stdCoef, cor: One row per variable
             for (table in private$.visibleTables(descriptives$groupMeansTable, functions$stdCoefTable, functions$corTable)) {
-                setRows(table, nVars)
+                setRowCount(table, nVars)
                 for (i in seq_len(nVars))
                     table$setRow(rowNo = i, values = list(var = varNames[i]))
             }
             # rawCoef, classFun: One row per variable, and the constant
             for (table in private$.visibleTables(functions$rawCoefTable, classification$classFunTable)) {
-                setRows(table, nVars + 1)
+                setRowCount(table, nVars + 1)
                 for (i in seq_len(nVars))
                     table$setRow(rowNo = i, values = list(var = varNames[i]))
                 table$setRow(rowNo = nVars + 1, values = list(var = .("(Constant)")))
@@ -912,13 +918,13 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             # centroids, prior: One row per group
             for (table in private$.visibleTables(functions$centroidsTable, classification$priorTable)) {
-                setRows(table, length(groups))
+                setRowCount(table, length(groups))
                 for (i in seq_along(groups))
                     table$setRow(rowNo = i, values = list(group = groups[i]))
             }
             # confusion, crossVal: One row per group, and the total
             for (table in private$.visibleTables(classification$confusionTable, classification$crossValTable)) {
-                setRows(table, length(groups) + 1)
+                setRowCount(table, length(groups) + 1)
                 for (i in seq_along(groups))
                     table$setRow(rowNo = i, values = list(group = groups[i]))
                 table$setRow(rowNo = length(groups) + 1, values = list(group = .("Total")))
@@ -929,7 +935,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table <- descriptives$groupStatsTable
                 rowGroups <- c(groups, .("Total"))
                 nRows <- length(rowGroups)
-                setRows(table, nVars * nRows)
+                setRowCount(table, nVars * nRows)
                 for (i in seq_len(nVars)) {
                     for (j in seq_len(nRows))
                         table$setRow(rowNo = (i - 1) * nRows + j, values = list(var = varNames[i], group = rowGroups[j]))
@@ -939,7 +945,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             # corMat, cov, groupCov: One block of rows per matrix
             setBlocks <- function(table, col, blocks) {
-                setRows(table, length(blocks) * nVars)
+                setRowCount(table, length(blocks) * nVars)
                 for (j in seq_along(blocks)) {
                     for (i in seq_len(nVars))
                         table$setRow(rowNo = (j - 1) * nVars + i,
@@ -954,7 +960,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             # eigen, wilks: One row per function
             for (table in private$.visibleTables(functions$eigenTable, functions$wilksTable))
-                setRows(table, nFun)
+                setRowCount(table, nFun)
             for (i in seq_len(nFun)) {
                 if (self$options$showEigenvalues)
                     functions$eigenTable$setRow(rowNo = i, values = list(fun = as.character(i)))
