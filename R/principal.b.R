@@ -442,7 +442,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (is.null(corrInv)) {
                 kmo <- list(MSA = NULL)
                 bartlett <- list(chisq = NULL, df = NULL, p.value = NULL)
-                table$setNote("singular", .("The correlation matrix is singular: these statistics cannot be computed."))
+                table$setNote("singular", .("The correlation matrix is singular: these statistics cannot be computed."), init = FALSE)
             } else {
                 kmo <- list(MSA = private$.kmo(corrMat, corrInv))
                 bartlett <- private$.bartlett(corrMat, n)
@@ -489,7 +489,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 }
             }
             if (!is.null(res$rotationNote))
-                table$setNote('rot', res$rotationNote)
+                table$setNote('rot', res$rotationNote, init = FALSE)
         },
         .initLoadingTable = function(table, nDim) {
             for(i in 1:nDim) {
@@ -498,6 +498,8 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             table$addColumn(name = "QLT",
                             title = .("Extraction"),
                             type = "number")
+            if (self$options$stdLoadings)
+                table$setNote('norm', .("Standard coordinates"))
         },
         .fillLoadingTable = function(table, res, nDim) {
             for(aVar in rownames(res$loadings)) {
@@ -513,9 +515,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table$setRow(rowKey = aVar, values = values)
             }
             if (!is.null(res$rotationNote))
-                table$setNote('rot', res$rotationNote)
-            if (self$options$stdLoadings)
-                table$setNote('norm', .("Standard coordinates"))
+                table$setNote('rot', res$rotationNote, init = FALSE)
         },
         .initObservationTable = function(table, nDim) {
             if (!is.null(self$options$labelVar))
@@ -526,12 +526,14 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table$addColumn(as.character(i), title = as.character(i), superTitle = .("Component"), type = "number")
             }
             table$addColumn("qlt", title = .("Extraction"), type = "number", format = "zto")
+            if (self$options$stdScores)
+                table$setNote('norm', .("Standard coordinates"))
         },
         .fillObservationTable = function(table, res, nDim) {
             labelNA <- vijLabelNA(self)
             nrows <- nrow(res$scores)
             if (nrows > 100) {
-                table$setNote("100", .("Limited to the first 100 observations"))
+                table$setNote("100", .("Limited to the first 100 observations"), init = FALSE)
                 nrows <- 100
             }
             for (i in 1:nrows) {
@@ -551,9 +553,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table$addRow(rowKey = i, values = values)
             }
             if (!is.null(res$rotationNote))
-                table$setNote('rot', res$rotationNote)
-            if (self$options$stdScores)
-                table$setNote('norm', .("Standard coordinates"))
+                table$setNote('rot', res$rotationNote, init = FALSE)
         },
         .doPCA = function(data, scaleData = TRUE, nfact = 2, rotation = "none") {
             res <- tryCatch(
