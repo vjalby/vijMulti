@@ -14,7 +14,6 @@ items:
       clearWith:
         - vars
         - groupVar
-        - descAsVarName
       columns:
         - name: cases
           title: ""
@@ -189,7 +188,6 @@ items:
           clearWith:
             - vars
             - groupVar
-            - descAsVarName
           columns:
             - name: fun
               title: Function
@@ -223,7 +221,6 @@ items:
           clearWith:
             - vars
             - groupVar
-            - descAsVarName
           columns:
             - name: fun
               title: Functions Tested
@@ -300,7 +297,6 @@ items:
           clearWith:
             - vars
             - groupVar
-            - descAsVarName
           columns:
             - name: group
               title: ""

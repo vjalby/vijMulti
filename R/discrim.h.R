@@ -737,8 +737,7 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 rows=0,
                 clearWith=list(
                     "vars",
-                    "groupVar",
-                    "descAsVarName"),
+                    "groupVar"),
                 columns=list(
                     list(
                         `name`="cases", 
@@ -968,8 +967,7 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             rows=0,
                             clearWith=list(
                                 "vars",
-                                "groupVar",
-                                "descAsVarName"),
+                                "groupVar"),
                             columns=list(
                                 list(
                                     `name`="fun", 
@@ -1008,8 +1006,7 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             rows=0,
                             clearWith=list(
                                 "vars",
-                                "groupVar",
-                                "descAsVarName"),
+                                "groupVar"),
                             columns=list(
                                 list(
                                     `name`="fun", 
@@ -1094,8 +1091,7 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             rows=0,
                             clearWith=list(
                                 "vars",
-                                "groupVar",
-                                "descAsVarName"),
+                                "groupVar"),
                             columns=list(
                                 list(
                                     `name`="group", 
