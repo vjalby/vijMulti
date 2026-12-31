@@ -61,6 +61,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             #### Computation ####
 
             res <- private$.cda(X, group)
+            private$.checkAxes(res$nFun)
             private$.checkTolerance(X, group)
 
             #### Tables ####
@@ -178,6 +179,17 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             # Otherwise the within-group covariance matrix is singular whatever the variables
             if (nrow(X) - nlevels(group) < ncol(X))
                 vijErrorMessage(self, .("Not enough complete observations: their number must be at least the number of variables plus the number of groups."))
+        },
+
+        # Before filling any table. With a single function, X-Axis and Y-Axis are ignored
+        .checkAxes = function(nFun) {
+            if (nFun == 1 || !(self$options$showObsPlot || self$options$showVarPlot))
+                return()
+            if (max(self$options$xaxis, self$options$yaxis) > nFun)
+                vijErrorMessage(self, jmvcore::format(
+                    .("X-Axis and Y-Axis cannot be greater than the number of functions ({max})."), max = nFun))
+            if (self$options$xaxis == self$options$yaxis)
+                vijErrorMessage(self, .("X-Axis and Y-Axis cannot be equal."))
         },
 
         # Exact collinearity is an error in .cda(). Here: variables whose tolerance (1 - R² with the
@@ -440,12 +452,6 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         .prepareAxisPlots = function(res, group, extra, prior) {
             single <- res$nFun == 1
             axes <- if (single) 1 else c(self$options$xaxis, self$options$yaxis)
-            if (max(axes) > res$nFun)
-                vijErrorMessage(self, jmvcore::format(
-                    .("X-Axis and Y-Axis cannot be greater than the number of functions ({max})."), max = res$nFun))
-            if (!single && axes[1] == axes[2])
-                vijErrorMessage(self, .("X-Axis and Y-Axis cannot be equal."))
-
             axisPerc <- round(100 * res$eigenvalues / sum(res$eigenvalues), 1)[axes]
 
             if (single) # may only be known now, when a group has no complete observation

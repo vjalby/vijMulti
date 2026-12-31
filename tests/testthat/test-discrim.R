@@ -382,3 +382,20 @@ test_that("discrim: plots with a single function", {
     expect_plot_snapshot("discrim-obsPlot-single", r$plots$obsPlot)
     expect_plot_snapshot("discrim-varPlot-single", r$plots$varPlot)
 })
+
+test_that("discrim: wrong axes are rejected before any table is filled", {
+    analysis <- function(...) {
+        options <- vijMulti:::discrimOptions$new(vars = penguinVars, groupVar = "species", ...)
+        a <- vijMulti:::discrimClass$new(options = options, data = testData)
+        a$init()
+        a
+    }
+    for (axes in list(c(1, 3), c(2, 2))) {
+        a <- analysis(xaxis = axes[1], yaxis = axes[2])
+        expect_error(a$run(), "X-Axis and Y-Axis cannot be")
+        expect_true(all(is.na(a$results$functions$eigenTable$asDF$eigenvalue)))
+    }
+    # Not used without the plots
+    a <- analysis(xaxis = 1, yaxis = 3, showObsPlot = FALSE)
+    expect_no_error(a$run())
+})

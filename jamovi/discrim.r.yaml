@@ -422,6 +422,7 @@ items:
           clearWith:
             - vars
             - groupVar
+            - descAsVarName
             - plotDimNum
             - colorPalette
             - densTitleText

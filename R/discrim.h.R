@@ -1228,6 +1228,7 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             clearWith=list(
                                 "vars",
                                 "groupVar",
+                                "descAsVarName",
                                 "plotDimNum",
                                 "colorPalette",
                                 "densTitleText",
