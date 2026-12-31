@@ -5,17 +5,6 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
     "discrimClass",
     inherit = discrimBase,
     private = list(
-        .getVarName = function(aVar) {
-            if (self$options$descAsVarName && !is.null(aVar)) {
-                aVarName <- attr(self$data[[aVar]], "jmv-desc", TRUE)
-                if (!is.null(aVarName))
-                    return(aVarName)
-                else
-                    return(aVar)
-            } else {
-                return(aVar)
-            }
-        },
         .isReady = function() {
             length(self$options$vars) > 0 && !is.null(self$options$groupVar)
         },
@@ -437,7 +426,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (self$options$showHistograms)
                 self$results$plots$histPlot$setState(state)
             if (self$options$showDensities) {
-                state$groupVarName <- private$.getVarName(self$options$groupVar)
+                state$groupVarName <- vijGetVarName(self, self$options$groupVar)
                 self$results$plots$densPlot$setState(state)
             }
             if (self$options$showObsPlot || self$options$showVarPlot)
@@ -472,7 +461,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 prior = prior,
                 obsData = data.frame(x = unname(scores[, 1]), y = if (single) 0 else unname(scores[, 2]),
                                      group = factor(c(rep(NA, nrow(extra)), as.character(group)), levels = levels(group))),
-                groupVarName = private$.getVarName(self$options$groupVar),
+                groupVarName = vijGetVarName(self, self$options$groupVar),
                 axisPerc = axisPerc,
                 single = single
             ))
@@ -823,7 +812,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table$addColumn(paste0(prefix, ":", i), title = as.character(i), superTitle = superTitle, type = "number")
         },
         .getVarNames = function() {
-            vapply(self$options$vars, private$.getVarName, FUN.VALUE = character(1), USE.NAMES = FALSE)
+            vapply(self$options$vars, vijGetVarName, FUN.VALUE = character(1), self = self, USE.NAMES = FALSE)
         },
         .initColumns = function(nFun, groups) {
             matrices <- self$results$matrices

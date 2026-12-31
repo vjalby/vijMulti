@@ -2,17 +2,6 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
     "principalClass",
     inherit = principalBase,
     private = list(
-        .getVarName = function(aVar) {
-            if (self$options$descAsVarName && !is.null(aVar)) {
-                aVarName <- attr(self$data[[aVar]], "jmv-desc", TRUE)
-                if (!is.null(aVarName))
-                    return(aVarName)
-                else
-                    return(aVar)
-            } else {
-                return(aVar)
-            }
-        },
         .init = function() {
             if (is.null(self$options$vars) || length(self$options$vars) < 2) {
                 private$.showHelpMessage()
@@ -177,9 +166,9 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 varData
             }
 
-            rownames(res$loadings) <- vapply(rownames(res$loadings), FUN = private$.getVarName, FUN.VALUE = character(1), USE.NAMES = FALSE)
-            rownames(res$stdLoadings) <- vapply(rownames(res$stdLoadings), FUN = private$.getVarName, FUN.VALUE = character(1), USE.NAMES = FALSE)
-            groupVarName <- private$.getVarName(self$options$groupVar)
+            rownames(res$loadings) <- vapply(rownames(res$loadings), FUN = vijGetVarName, FUN.VALUE = character(1), self = self, USE.NAMES = FALSE)
+            rownames(res$stdLoadings) <- vapply(rownames(res$stdLoadings), FUN = vijGetVarName, FUN.VALUE = character(1), self = self, USE.NAMES = FALSE)
+            groupVarName <- vijGetVarName(self, self$options$groupVar)
 
             xaxis <- self$options$xaxis
             yaxis <- self$options$yaxis
@@ -514,7 +503,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         .fillLoadingTable = function(table, res, nDim) {
             for(aVar in rownames(res$loadings)) {
                 values <- list()
-                values[["var"]] <- private$.getVarName(aVar)
+                values[["var"]] <- vijGetVarName(self, aVar)
                 for(i in 1:nDim) {
                     if (self$options$stdLoadings)
                         values[[paste0("loading:",i)]] <- res$stdLoadings[aVar, i]
@@ -531,9 +520,9 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         },
         .initObservationTable = function(table, nDim) {
             if (!is.null(self$options$labelVar))
-                table$addColumn("label", title = private$.getVarName(self$options$labelVar), type = "text")
+                table$addColumn("label", title = vijGetVarName(self, self$options$labelVar), type = "text")
             if (!is.null(self$options$groupVar))
-                table$addColumn("group", title = private$.getVarName(self$options$groupVar), type = "text")
+                table$addColumn("group", title = vijGetVarName(self, self$options$groupVar), type = "text")
             for(i in 1:nDim) {
                 table$addColumn(as.character(i), title = as.character(i), superTitle = .("Component"), type = "number")
             }

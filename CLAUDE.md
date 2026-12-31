@@ -133,8 +133,9 @@ Since 2026-11-22, `R/utils.R` and `tests/testthat/test-utils.R` are **exact copi
 alone. Some of their helpers are unused here (`vijVar()`, `vijOneColorOfPalette()`,
 `vijFormatCount()`, `lastColor` of `vijColorScale()`): keep them. The vijPlots-only helpers
 (`vijGridLines()`, `vijHideAxis()`, `vijNudgePosition()`) are in vijPlots' `R/utilsPlots.R`, not copied.
-Temporary exception (2026-12-30): `utils.R` has one more line here, `margin = ggplot2::margin(t = 12)` in
-`plot.caption` (space above the caption). vijPlots' `CLAUDE.md` has a note to copy it there.
+Temporary exceptions, to copy to vijPlots (its `CLAUDE.md` has a note): `margin = ggplot2::margin(t = 12)` in
+`plot.caption` (2026-12-30, space above the caption), and `vijGetVarName()` with its test (2026-12-31), which
+replaces the `.getVarName()` method of the four analyses.
 
 ### No theme or font options (removed in 1.2.1)
 

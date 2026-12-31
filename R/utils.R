@@ -126,6 +126,17 @@ vijOneColorOfPalette = function(pal, type = "fill", theme, colorNo) {
     return(oneColorOfPalette)
 }
 
+# Description of a variable when "Variable descriptions as names" is ticked (and there is one), otherwise
+# its name. For the analyses with the descAsVarName option
+vijGetVarName = function(self, aVar) {
+    if (self$options$descAsVarName && !is.null(aVar)) {
+        desc <- attr(self$data[[aVar]], "jmv-desc", TRUE)
+        if (!is.null(desc))
+            return(desc)
+    }
+    aVar
+}
+
 vijVar = function(name) if (!is.null(name)) rlang::sym(name) else NULL
 
 vijTitlesAndLabels = function(options, defaults = list(), plotType = '', plot = NULL) {

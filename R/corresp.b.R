@@ -13,17 +13,6 @@ correspClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         }
     ),
     private = list(
-        .getVarName = function(aVar) {
-            if (self$options$descAsVarName && !is.null(aVar)) {
-                aVarName <- attr(self$data[[aVar]], "jmv-desc", TRUE)
-                if (!is.null(aVarName))
-                    return(aVarName)
-                else
-                    return(aVar)
-            } else {
-                return(aVar)
-            }
-        },
         .getData = function() {
             rowVarName <- self$options$rows
             colVarName <- self$options$cols
@@ -204,7 +193,7 @@ correspClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         .getVarNameStrings = function() {
             # row/col display names, as shown in the summary table column headers and the contingency table
             if (self$options$mode == "obsTable") {
-                list(row = private$.getVarName(self$options$rows), col = private$.getVarName(self$options$cols))
+                list(row = vijGetVarName(self, self$options$rows), col = vijGetVarName(self, self$options$cols))
             } else { # contTable
                 list(row = self$options$rowLabels, col = self$options$columnTitle)
             }

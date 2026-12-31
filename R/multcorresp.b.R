@@ -2,17 +2,6 @@ multcorrespClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
     "multcorrespClass",
     inherit = multcorrespBase,
     private = list(
-        .getVarName = function(aVar) {
-            if (self$options$descAsVarName && !is.null(aVar)) {
-                aVarName <- attr(self$data[[aVar]], "jmv-desc", TRUE)
-                if (!is.null(aVarName))
-                    return(aVarName)
-                else
-                    return(aVar)
-            } else {
-                return(aVar)
-            }
-        },
         .init = function() {
             if (is.null(self$options$vars) || length(self$options$vars) < 2) {
                 private$.showHelpMessage()
@@ -47,7 +36,7 @@ multcorrespClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             # variables never end up with the identical display string. Stored on
             # res once it exists (see below).
             varDisplayNameRaw <- vapply(allVars, function(aVar) {
-                aVarName <- private$.getVarName(aVar)
+                aVarName <- vijGetVarName(self, aVar)
                 if (aVar %in% self$options$supplVars) paste(aVarName, "*") else aVarName
             }, character(1), USE.NAMES = FALSE)
             varDisplayName <- stats::setNames(make.unique(varDisplayNameRaw), allVars)
@@ -423,7 +412,7 @@ multcorrespClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         },
         .initObservationTable = function(table, nDim) {
             if (!is.null(self$options$labelVar))
-                table$addColumn("label", index = 2, title = private$.getVarName(self$options$labelVar), type = "text")
+                table$addColumn("label", index = 2, title = vijGetVarName(self, self$options$labelVar), type = "text")
             for (j in seq_len(nDim))
                 table$addColumn(paste0("coord",j), title = private$.dimN(j), type = "number", format = "zto", superTitle = paste(.("Coordinates"),"†"))
             for (j in seq_len(nDim))
