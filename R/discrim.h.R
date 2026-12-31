@@ -1300,7 +1300,9 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 list(
                                     `name`="var", 
                                     `title`="", 
-                                    `type`="text"))))
+                                    `type`="text")),
+                            notes=list(
+                                `fisher`="Fisher's linear discriminant functions. The constant includes the logarithm of the prior probability.")))
                         self$add(jmvcore::Table$new(
                             options=options,
                             name="confusionTable",
@@ -1330,7 +1332,9 @@ discrimResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                                 list(
                                     `name`="group", 
                                     `title`="Actual", 
-                                    `type`="text"))))
+                                    `type`="text")),
+                            notes=list(
+                                `method`="Leave-one-out cross-validation")))
                         self$add(jmvcore::Table$new(
                             options=options,
                             name="obsTable",

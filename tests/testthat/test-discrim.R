@@ -355,6 +355,28 @@ test_that("discrim: help message as long as a variable is missing (before jamovi
     expect_null(help(vars = penguinVars, groupVar = "species"))
 })
 
+test_that("discrim: tables prepared from the variables alone, without a group (jamovi 29)", {
+    local_mocked_bindings(vijHelpMessage = function(...) NULL, .package = "vijMulti")
+    options <- vijMulti:::discrimOptions$new(
+        vars = penguinVars, groupVar = NULL, showGroupStats = TRUE, showGroupMeansTest = TRUE,
+        showCorrelations = TRUE, showCovariances = TRUE, showGroupCovariances = TRUE, showBoxTest = TRUE,
+        showEigenvalues = TRUE, showWilks = TRUE, showStdCoef = TRUE, showRawCoef = TRUE, showTotalCor = TRUE,
+        showWithinCor = TRUE, showCentroids = TRUE, showClassFun = TRUE, showConfusion = TRUE,
+        showCrossVal = TRUE, showObservations = TRUE)
+    analysis <- vijMulti:::discrimClass$new(options = options, data = testData)
+    analysis$init()
+    analysis$run()
+    r <- analysis$results
+    expect_equal(analysis$status, "complete")
+    expect_equal(r$casesTable$asDF$cases[1], "Total")
+    expect_equal(r$functions$stdCoefTable$asDF$var, penguinVars)
+    expect_equal(ncol(columns(r$functions$stdCoefTable, "fun:")), 1)
+    expect_equal(r$functions$eigenTable$rowCount, 1)
+    expect_equal(r$matrices$corMatTable$rowCount, 8)
+    expect_equal(r$functions$centroidsTable$rowCount, 0)
+    expect_equal(r$classification$confusionTable$rowCount, 1)
+})
+
 #### Plots ####
 
 test_that("discrim: observation plot", {

@@ -5,24 +5,26 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
     "discrimClass",
     inherit = discrimBase,
     private = list(
-        .isReady = function() {
-            length(self$options$vars) > 0 && !is.null(self$options$groupVar)
-        },
         .init = function() {
-            if (!private$.isReady()) {
+            if (length(self$options$vars) == 0) {
                 private$.showHelpMessage()
                 return()
             }
             # Layout from the declared levels. .run() rebuilds the rows and hides the extra columns
-            # when fewer groups or functions are left
-            groups <- levels(self$data[[self$options$groupVar]])
+            # when fewer groups or functions are left.
+            # Without a grouping variable: what the variables alone define, and the first function
+            hasGroup <- !is.null(self$options$groupVar)
+            groups <- if (hasGroup) levels(self$data[[self$options$groupVar]]) else character(0)
             nFun <- max(1, min(length(groups) - 1, length(self$options$vars)))
             private$.initColumns(nFun, groups)
             private$.initRows(groups, nFun)
-            private$.initPlots(length(groups), nFun)
+            if (hasGroup)
+                private$.initPlots(length(groups), nFun)
+            else
+                private$.showHelpMessage()      # last: it hides the tables (before jamovi 29)
         },
         .run = function() {
-            if (!private$.isReady() || nrow(self$data) == 0)
+            if (length(self$options$vars) == 0 || is.null(self$options$groupVar) || nrow(self$data) == 0)
                 return()
 
             vars <- self$options$vars
@@ -125,7 +127,6 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 private$.fillConfusionTable(classification$confusionTable, group,
                                             typicality$predicted[active], groupIds)
             if (self$options$showCrossVal) {
-                classification$crossValTable$setNote("method", .("Leave-one-out cross-validation"))
                 cv <- private$.crossValidate(X, group, res, prior)
                 private$.fillConfusionTable(classification$crossValTable, group,
                                             max.col(cv, ties.method = "first"), groupIds)
@@ -377,10 +378,6 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
         #### Plots ####
 
-        # Functions displayed in the histograms and densities: silently limited to the existing ones
-        .plotNFun = function(nFun) {
-            max(1, min(self$options$plotDimNum, nFun))
-        },
         # Densities: number of columns of the panels (one panel per function)
         .densNCol = function(nFun) {
             if (nFun == 4) 2 else min(nFun, 3)
@@ -392,12 +389,10 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 else
                     image$setSize2(width, height, fixedWidth, fixedHeight)
             }
-            allFun <- nFun
-            nFun <- private$.plotNFun(nFun)
 
             # Observation plot, and the legend
             legendBelow <- self$options$legendPosition %in% c("top", "bottom")
-            if (allFun == 1) {
+            if (nFun == 1) {
                 # One row per group, or per variable, and no legend
                 setSize(self$results$plots$obsPlot, 600, 80 * (nGroups + 1), 100, 100)
                 setSize(self$results$plots$varPlot, 500, max(80, 40 * length(self$options$vars)), 100, 120)
@@ -406,10 +401,13 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 setSize(self$results$plots$obsPlot, 600, 500, if (legendBelow) 0 else 100, if (legendBelow) 50 else 0)
             }
 
-            # One row of panels per group, one column per function
+            # Histograms and densities: silently limited to the existing functions
+            nFun <- min(self$options$plotDimNum, nFun)
+
+            # Histograms: One row of panels per group, one column per function
             setSize(self$results$plots$histPlot, max(400, 250 * nFun), 130 * max(1, nGroups), 100, 100)
 
-            # One panel per function, and the legend
+            # Densities: One panel per function, and the legend
             nCol <- private$.densNCol(nFun)
             setSize(self$results$plots$densPlot, max(400, 270 * nCol), 260 * ceiling(nFun / nCol),
                     if (legendBelow) 50 else 150, if (legendBelow) 150 else 100)
@@ -417,7 +415,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         # extra: scores of the observations without a group
         .preparePlots = function(res, group, extra, prior) {
             # Same state for the histograms and the densities
-            k <- seq_len(private$.plotNFun(res$nFun))
+            k <- seq_len(min(self$options$plotDimNum, res$nFun))
             state <- list(
                 group = group,
                 scores = unname(res$scores[, k, drop = FALSE]),
@@ -444,7 +442,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (self$options$showVarPlot)
                 self$results$plots$varPlot$setState(list(
                     varData = data.frame(x = unname(res$totalCor[, axes[1]]), y = if (single) 0 else unname(res$totalCor[, axes[2]]),
-                                         label = private$.getVarNames()),
+                                         label = vijGetVarName(self, self$options$vars)),
                     axisPerc = axisPerc,
                     single = single
                 ))
@@ -808,28 +806,29 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         .visibleTables = function(...) {
             Filter(function(table) table$visible, list(...))
         },
-        .addFunctionColumns = function(table, nFun, prefix = "fun", superTitle = .("Function")) {
-            for (i in seq_len(nFun))
-                table$addColumn(paste0(prefix, ":", i), title = as.character(i), superTitle = superTitle, type = "number")
-        },
-        .getVarNames = function() {
-            vapply(self$options$vars, vijGetVarName, FUN.VALUE = character(1), self = self, USE.NAMES = FALSE)
-        },
         .initColumns = function(nFun, groups) {
+            # Variable names
+            varNames <- vijGetVarName(self, self$options$vars)
+            # Matrix tables
             matrices <- self$results$matrices
-            functions <- self$results$functions
-            classification <- self$results$classification
-            varNames <- private$.getVarNames()
             for (table in private$.visibleTables(matrices$corMatTable, matrices$covTable, matrices$groupCovTable)) {
                 for (i in seq_along(varNames))
                     table$addColumn(paste0("var:", i), title = varNames[i], type = "number")
             }
+            # Function tables
+            functions <- self$results$functions
+            addFunctions <- function(table, prefix, superTitle) {
+                for (i in seq_len(nFun))
+                    table$addColumn(paste0(prefix, ":", i), title = as.character(i), superTitle = superTitle, type = "number")
+            }
             for (table in private$.visibleTables(functions$stdCoefTable, functions$rawCoefTable, functions$centroidsTable))
-                private$.addFunctionColumns(table, nFun)
+                addFunctions(table, "fun", .("Function"))
             if (self$options$showTotalCor)
-                private$.addFunctionColumns(functions$corTable, nFun, "total", .("Total"))
+                addFunctions(functions$corTable, "total", .("Total"))
             if (self$options$showWithinCor)
-                private$.addFunctionColumns(functions$corTable, nFun, "within", .("Within-Group"))
+                addFunctions(functions$corTable, "within", .("Within-Group"))
+            # Classification tables
+            classification <- self$results$classification
             for (table in private$.visibleTables(classification$confusionTable, classification$crossValTable)) {
                 for (i in seq_along(groups))
                     table$addColumn(paste0("pred:", i), title = groups[i], superTitle = .("Predicted"), type = "integer")
@@ -883,40 +882,53 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 for (i in seq_len(n))
                     table$addRow(rowKey = i)
             }
-            varNames <- private$.getVarNames()
+            varNames <- vijGetVarName(self, self$options$vars)
             nVars <- length(varNames)
 
-            for (table in private$.visibleTables(self$results$casesTable))
+            # Case summary
+            if (self$options$showCases) {
+                table <- self$results$casesTable
                 setRows(table, 5)
+                table$setRow(rowNo = 1, values = list(cases = .("Total")))
+                table$setRow(rowNo = 2, values = list(cases = .("Excluded (missing values in the variables)")))
+                table$setRow(rowNo = 3, values = list(cases = .("Complete")))
+                table$setRow(rowNo = 4, values = list(cases = .("Complete, with a group (used)")))
+                table$setRow(rowNo = 5, values = list(cases = .("Complete, without a group (not used in the model)")))
+            }
 
-            # One row per variable
+            # groupMeans, stdCoef, cor: One row per variable
             for (table in private$.visibleTables(descriptives$groupMeansTable, functions$stdCoefTable, functions$corTable)) {
                 setRows(table, nVars)
                 for (i in seq_len(nVars))
                     table$setRow(rowNo = i, values = list(var = varNames[i]))
             }
-            rowVars <- c(varNames, .("(Constant)"))
+            # rawCoef, classFun: One row per variable, and the constant
             for (table in private$.visibleTables(functions$rawCoefTable, classification$classFunTable)) {
                 setRows(table, nVars + 1)
-                for (i in seq_len(nVars + 1))
-                    table$setRow(rowNo = i, values = list(var = rowVars[i]))
+                for (i in seq_len(nVars))
+                    table$setRow(rowNo = i, values = list(var = varNames[i]))
+                table$setRow(rowNo = nVars + 1, values = list(var = .("(Constant)")))
             }
 
-            # One row per group
+            # centroids, prior: One row per group
             for (table in private$.visibleTables(functions$centroidsTable, classification$priorTable)) {
                 setRows(table, length(groups))
                 for (i in seq_along(groups))
                     table$setRow(rowNo = i, values = list(group = groups[i]))
             }
-            rowGroups <- c(groups, .("Total"))
-            nRows <- length(rowGroups)
+            # confusion, crossVal: One row per group, and the total
             for (table in private$.visibleTables(classification$confusionTable, classification$crossValTable)) {
-                setRows(table, nRows)
-                for (i in seq_len(nRows))
-                    table$setRow(rowNo = i, values = list(group = rowGroups[i]))
-                table$addFormat(rowNo = nRows, col = 1, format = jmvcore::Cell.BEGIN_GROUP)
+                setRows(table, length(groups) + 1)
+                for (i in seq_along(groups))
+                    table$setRow(rowNo = i, values = list(group = groups[i]))
+                table$setRow(rowNo = length(groups) + 1, values = list(group = .("Total")))
+                table$addFormat(rowNo = length(groups) + 1, col = 1, format = jmvcore::Cell.BEGIN_GROUP)
             }
-            for (table in private$.visibleTables(descriptives$groupStatsTable)) {
+            # groupStats: One block per variable, with one row per group and the total
+            if (self$options$showGroupStats) {
+                table <- descriptives$groupStatsTable
+                rowGroups <- c(groups, .("Total"))
+                nRows <- length(rowGroups)
                 setRows(table, nVars * nRows)
                 for (i in seq_len(nVars)) {
                     for (j in seq_len(nRows))
@@ -925,7 +937,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 }
             }
 
-            # One block of rows per matrix
+            # corMat, cov, groupCov: One block of rows per matrix
             setBlocks <- function(table, col, blocks) {
                 setRows(table, length(blocks) * nVars)
                 for (j in seq_along(blocks)) {
@@ -937,10 +949,10 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             }
             for (table in private$.visibleTables(matrices$corMatTable, matrices$covTable))
                 setBlocks(table, "matrix", c(.("Pooled within-group"), .("Total")))
-            for (table in private$.visibleTables(matrices$groupCovTable))
-                setBlocks(table, "group", groups)
+            if (self$options$showGroupCovariances)
+                setBlocks(matrices$groupCovTable, "group", groups)
 
-            # One row per function
+            # eigen, wilks: One row per function
             for (table in private$.visibleTables(functions$eigenTable, functions$wilksTable))
                 setRows(table, nFun)
             for (i in seq_len(nFun)) {
@@ -954,15 +966,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         },
         .fillCasesTable = function(table, complete, hasGroup) {
             n <- c(length(complete), sum(!complete), sum(complete), sum(complete & hasGroup), sum(complete & !hasGroup))
-            labels <- c(
-                .("Total"),
-                .("Excluded (missing values in the variables)"),
-                .("Complete"),
-                .("Complete, with a group (used)"),
-                .("Complete, without a group (not used in the model)")
-            )
             for (i in seq_along(n))
-                table$setRow(rowNo = i, values = list(cases = labels[i], n = n[i], pct = n[i] / n[1]))
+                table$setRow(rowNo = i, values = list(n = n[i], pct = n[i] / n[1]))
         },
         .fillGroupStatsTable = function(table, X, group) {
             row <- 0
@@ -999,7 +1004,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             private$.fillMatrices(table, list(res$covW, stats::cov(X)))
             table$setNote("df", jmvcore::format(
                 .("Degrees of freedom: {pooled} for the pooled within-group matrix, {total} for the total matrix"),
-                pooled = res$n - res$g, total = res$n - 1))
+                pooled = res$n - res$g, total = res$n - 1), init = FALSE)
         },
         .fillGroupCovTable = function(table, X, group) {
             # A group of one observation has no covariance (NA)
@@ -1014,7 +1019,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table$setRow(rowNo = 1, values = list(M = "", F = "", df1 = "", df2 = "", p = ""))
                 table$setNote("singular", jmvcore::format(
                     .("The test cannot be computed: singular covariance matrix in the following group(s): {groups}."),
-                    groups = paste(box$singular, collapse = ", ")))
+                    groups = paste(box$singular, collapse = ", ")), init = FALSE)
             }
         },
         .fillEigenTable = function(table, res) {
@@ -1036,7 +1041,6 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
         .fillClassFunTable = function(table, coef, groupIds) {
             for (i in seq_len(nrow(coef)))
                 table$setRow(rowNo = i, values = stats::setNames(as.list(unname(coef[i, ])), paste0("coef:", groupIds)))
-            table$setNote("fisher", .("Fisher's linear discriminant functions. The constant includes the logarithm of the prior probability."))
         },
         # predicted: group index for each observation (NA: not classified)
         .fillConfusionTable = function(table, group, predicted, groupIds) {
@@ -1053,7 +1057,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             if (any(!ok))
                 table$setNote("excluded", jmvcore::format(
-                    .("{n} observation(s) could not be classified without being used in the model."), n = sum(!ok)))
+                    .("{n} observation(s) could not be classified without being used in the model."), n = sum(!ok)), init = FALSE)
         },
         # Squared distance to the centroid of the predicted group, and share of this group expected to
         # be farther from it (normal distribution)
@@ -1100,19 +1104,19 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                     stats::setNames(as.list(unname(posterior[i, ])), paste0("post:", groupIds))))
 
             if (self$options$showMisclassified && length(rows) == 0)
-                table$setNote("none", .("No misclassified observation"))
+                table$setNote("none", .("No misclassified observation"), init = FALSE)
             if (length(rows) > 0) {
-                table$setNote("dist2", .("D²: squared Mahalanobis distance to the centroid of the predicted group, in the discriminant space."))
+                table$setNote("dist2", .("D²: squared Mahalanobis distance to the centroid of the predicted group, in the discriminant space."), init = FALSE)
                 table$setNote("p", jmvcore::format(
-                    .("P(>D²): upper-tail probability of the chi-square distribution (df = {df})."), df = nFun))
+                    .("P(>D²): upper-tail probability of the chi-square distribution (df = {df})."), df = nFun), init = FALSE)
             }
             if (any(marked[rows]))
-                table$setNote("wrong", .("* Misclassified observation"))
+                table$setNote("wrong", .("* Misclassified observation"), init = FALSE)
             if (limited)
                 table$setNote("100", if (self$options$showMisclassified)
                     .("Limited to the first 100 misclassified observations")
                 else
-                    .("Limited to the first 100 observations"))
+                    .("Limited to the first 100 observations"), init = FALSE)
         },
         # blocks: named list (column prefix) of matrices with one column per function
         .fillFunctionTable = function(table, blocks) {

@@ -480,6 +480,8 @@ items:
             - name: var
               title: ""
               type: text
+          notes:
+            fisher: Fisher's linear discriminant functions. The constant includes the logarithm of the prior probability.
 
         - name: confusionTable
           title: Confusion Matrix
@@ -508,6 +510,8 @@ items:
             - name: group
               title: Actual
               type: text
+          notes:
+            method: Leave-one-out cross-validation
 
         - name: obsTable
           title: Classification of Observations
