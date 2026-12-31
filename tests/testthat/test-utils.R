@@ -21,6 +21,5 @@ test_that("vijGetVarName() returns the description only when asked, and if there
     expect_equal(vijGetVarName(fakeSelf(TRUE), "c"), "c")
     expect_equal(vijGetVarName(fakeSelf(FALSE), "a b"), "a b")
     expect_null(vijGetVarName(fakeSelf(TRUE), NULL))
-    expect_equal(vapply(c("a b", "c"), vijGetVarName, character(1), self = fakeSelf(TRUE), USE.NAMES = FALSE),
-                 c("Description", "c"))
+    expect_equal(vijGetVarName(fakeSelf(TRUE), c("a b", "c")), c("Description", "c"))
 })

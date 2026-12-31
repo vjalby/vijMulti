@@ -166,8 +166,8 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 varData
             }
 
-            rownames(res$loadings) <- vapply(rownames(res$loadings), FUN = vijGetVarName, FUN.VALUE = character(1), self = self, USE.NAMES = FALSE)
-            rownames(res$stdLoadings) <- vapply(rownames(res$stdLoadings), FUN = vijGetVarName, FUN.VALUE = character(1), self = self, USE.NAMES = FALSE)
+            rownames(res$loadings) <- vijGetVarName(self, rownames(res$loadings))
+            rownames(res$stdLoadings) <- vijGetVarName(self, rownames(res$stdLoadings))
             groupVarName <- vijGetVarName(self, self$options$groupVar)
 
             xaxis <- self$options$xaxis
