@@ -97,12 +97,16 @@ test_that("discrim: Wilks' lambda (SPSS) and Rao's F (Stata, manova)", {
     expect_equal(wilks$F[1], fit[1, "approx F"])
 })
 
-test_that("discrim: total correlations between variables and functions", {
-    r <- run_discrim()
+test_that("discrim: total and within-group correlations between variables and functions", {
+    r <- run_discrim(showWithinCor = TRUE)
     p <- discrim_private()
     complete <- testData[complete.cases(testData[penguinVars]), ]
     X <- as.matrix(complete[penguinVars])
-    expect_equal(columns(r$functions$corTable, "total:"), unname(cor(X, p$.cda(X, complete$species)$scores)))
+    group <- complete$species
+    scores <- p$.cda(X, group)$scores
+    centerByGroup <- function(M) M - apply(M, 2, function(x) stats::ave(x, group))
+    expect_equal(columns(r$functions$corTable, "total:"), unname(cor(X, scores)))
+    expect_equal(columns(r$functions$corTable, "within:"), unname(cor(centerByGroup(X), centerByGroup(scores))))
 })
 
 test_that("discrim: classification (SPSS)", {
@@ -142,7 +146,7 @@ test_that("discrim: posterior probabilities and leave-one-out are those of MASS"
     group <- complete$species
     res <- p$.cda(X, group)
     for (prior in list(rep(1 / 3, 3), as.vector(table(group)) / length(group))) {
-        expect_equal(unname(p$.classify(res, prior)),
+        expect_equal(unname(p$.posterior(p$.distances(res), prior)),
                      unname(predict(MASS::lda(X, group), X, prior = prior)$posterior))
         expect_equal(unname(p$.crossValidate(X, group, res, prior)),
                      unname(MASS::lda(X, group, prior = prior, CV = TRUE)$posterior))
@@ -177,7 +181,7 @@ test_that("discrim: each observation lies in the classification region of its pr
     }
     for (prior in list(rep(1 / 3, 3), c(.98, .01, .01))) {
         regions <- p$.regions(res$centroids, prior, groups, range(res$scores[, 1]), range(res$scores[, 2]))
-        predicted <- groups[max.col(p$.classify(res, prior))]
+        predicted <- groups[max.col(p$.posterior(p$.distances(res), prior))]
         found <- vapply(seq_len(nrow(res$scores)), function(i)
             inside(res$scores[i, ], regions[regions$group == predicted[i], ]), logical(1))
         expect_true(all(found))
@@ -202,7 +206,7 @@ test_that("discrim: observations without a group are classified but not used in 
 
 test_that("discrim: saved columns", {
     missData <- testData
-    missData$species[1] <- NA
+    missData$species[c(1, 200)] <- NA
     options <- vijMulti:::discrimOptions$new(vars = penguinVars, groupVar = "species")
     for (name in c("predictedOV", "scoresOV", "posteriorOV", "distanceOV")) {
         option <- options$option(name)
@@ -221,6 +225,17 @@ test_that("discrim: saved columns", {
     expect_equal(saved("posteriorOV")$.titles, c("P(Adelie)", "P(Chinstrap)", "P(Gentoo)"))
     expect_equal(Reduce(`+`, saved("posteriorOV")$.values), rep(1, length(complete)))
     expect_equal(saved("distanceOV")$.values[[2]], pchisq(saved("distanceOV")$.values[[1]], 2, lower.tail = FALSE))
+
+    # Scores and probabilities retain the original data order, including supplementary rows.
+    X <- as.matrix(missData[complete, penguinVars])
+    group <- missData$species[complete]
+    active <- !is.na(group)
+    p <- discrim_private(data = missData)
+    res <- p$.cda(X[active, , drop = FALSE], group[active])
+    expect_equal(unname(do.call(cbind, saved("scoresOV")$.values)), unname(p$.project(res, X)))
+    fit <- MASS::lda(X[active, , drop = FALSE], group[active])
+    expected <- predict(fit, X, prior = rep(1 / nlevels(group), nlevels(group)))$posterior
+    expect_equal(unname(do.call(cbind, saved("posteriorOV")$.values)), unname(expected))
 })
 
 #### Limit cases ####

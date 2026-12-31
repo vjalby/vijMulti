@@ -52,9 +52,14 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (self$options$showCases)
                 private$.fillCasesTable(self$results$casesTable, complete, hasGroup)
 
-            used <- complete & hasGroup
-            X <- as.matrix(data[used, vars, drop = FALSE])
-            group <- droplevels(data[[groupVar]][used])
+            # All the complete observations, in the order of the data. Only those with a group are
+            # used in the model (active)
+            obs <- rownames(self$data)[complete]
+            allX <- as.matrix(data[complete, vars, drop = FALSE])
+            allGroup <- droplevels(data[[groupVar]][complete])
+            active <- hasGroup[complete]
+            X <- allX[active, , drop = FALSE]
+            group <- allGroup[active]
 
             private$.checkData(X, group, allGroups = levels(data[[groupVar]]))
 
@@ -62,7 +67,17 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             res <- private$.cda(X, group)
             private$.checkAxes(res$nFun)
-            private$.checkTolerance(X, group)
+            private$.checkTolerance(res$corW)
+
+            # Observations without a group are projected and classified too
+            scores <- private$.project(res, allX)
+
+            # The prior probabilities only matter for the classification (and its regions on the
+            # observation plot): the functions don't depend on them
+            prior <- private$.prior(res)
+            dist2 <- private$.distances(res, scores)
+            posterior <- private$.posterior(dist2, prior)
+            typicality <- private$.typicality(posterior, dist2, res$nFun)
 
             #### Tables ####
 
@@ -78,15 +93,15 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (self$options$showGroupStats)
                 private$.fillGroupStatsTable(descriptives$groupStatsTable, X, group)
             if (self$options$showGroupMeansTest)
-                private$.fillGroupMeansTable(descriptives$groupMeansTable, X, group)
+                private$.fillGroupMeansTable(descriptives$groupMeansTable, X, res)
             if (self$options$showCorrelations)
-                private$.fillMatrices(matrices$corMatTable, list(stats::cov2cor(private$.pooledCov(X, group)), stats::cor(X)))
+                private$.fillMatrices(matrices$corMatTable, list(res$corW, stats::cor(X)))
             if (self$options$showCovariances)
-                private$.fillCovTable(matrices$covTable, X, group)
+                private$.fillCovTable(matrices$covTable, X, res)
             if (self$options$showGroupCovariances)
                 private$.fillGroupCovTable(matrices$groupCovTable, X, group)
             if (self$options$showBoxTest)
-                private$.fillBoxTable(matrices$boxTable, X, group)
+                private$.fillBoxTable(matrices$boxTable, X, group, res)
             if (self$options$showEigenvalues)
                 private$.fillEigenTable(functions$eigenTable, res)
             if (self$options$showWilks)
@@ -106,45 +121,34 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (self$options$showCentroids)
                 private$.fillFunctionTable(functions$centroidsTable, list(fun = res$centroids))
 
-            # The prior probabilities only matter for the classification (and its regions on the
-            # observation plot): the functions don't depend on them
-            prior <- private$.prior(group)
-
             #### Plots ####
 
-            # Observations without a group: projected on the observation plot
-            extra <- as.matrix(data[complete & !hasGroup, vars, drop = FALSE])
-            private$.preparePlots(res, group, extra, prior)
+            private$.preparePlots(res, group, scores[!active, , drop = FALSE], prior)
 
             #### Classification ####
 
             classification <- self$results$classification
             if (classification$priorTable$visible)
-                private$.fillPriorTable(classification$priorTable, group, prior)
+                private$.fillPriorTable(classification$priorTable, res$size, prior)
             if (self$options$showClassFun)
-                private$.fillClassFunTable(classification$classFunTable, private$.classFunctions(X, group, prior), groupIds)
+                private$.fillClassFunTable(classification$classFunTable, private$.classFunctions(res, prior), groupIds)
             if (self$options$showConfusion)
                 private$.fillConfusionTable(classification$confusionTable, group,
-                                            private$.classify(res, prior), groupIds)
+                                            typicality$predicted[active], groupIds)
             if (self$options$showCrossVal) {
                 classification$crossValTable$setNote("method", .("Leave-one-out cross-validation"))
+                cv <- private$.crossValidate(X, group, res, prior)
                 private$.fillConfusionTable(classification$crossValTable, group,
-                                            private$.crossValidate(X, group, res, prior), groupIds)
+                                            max.col(cv, ties.method = "first"), groupIds)
             }
 
-            # All the complete observations, with or without a group, in the order of the data
-            obs <- rownames(self$data)[complete]
-            scores <- private$.project(res, as.matrix(data[complete, vars, drop = FALSE]))
-            dist2 <- private$.distances(res, scores)
-            posterior <- private$.posterior(dist2, prior)
             if (self$options$showObservations)
-                private$.fillObservationTable(classification$obsTable, obs,
-                                              factor(data[[groupVar]][complete], levels = levels(group)),
-                                              posterior, dist2, res$nFun, groupIds)
+                private$.fillObservationTable(classification$obsTable, obs, allGroup,
+                                              posterior, typicality, res$nFun, groupIds)
 
             #### Save ####
 
-            private$.saveOutputs(obs, scores, posterior, dist2, levels(group), groupIds)
+            private$.saveOutputs(obs, scores, posterior, typicality, levels(group), groupIds)
         },
 
         #### Validation ####
@@ -194,28 +198,21 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
         # Exact collinearity is an error in .cda(). Here: variables whose tolerance (1 - R² with the
         # others, within groups) is below 0.001, the value under which SPSS removes a variable
-        .checkTolerance = function(X, group) {
-            tolerance <- 1 / diag(solve(stats::cov2cor(private$.pooledCov(X, group))))
+        .checkTolerance = function(corW) {
+            tolerance <- 1 / diag(solve(corW))
             unreliable <- tolerance < 0.001
             if (any(unreliable))
                 vijWarningMessage(
                     self,
                     jmvcore::format(
                         .("The following variables are nearly collinear within groups, so their coefficients are unreliable: {vars}."),
-                        vars = paste(colnames(X)[unreliable], collapse = ", ")
+                        vars = paste(colnames(corW)[unreliable], collapse = ", ")
                     )
                 )
         },
 
         #### Computation ####
 
-        .centerByGroup = function(M, group) {
-            M - apply(M, 2, function(x) stats::ave(x, group))
-        },
-        # Pooled within-group covariance matrix
-        .pooledCov = function(X, group) {
-            crossprod(private$.centerByGroup(X, group)) / (nrow(X) - nlevels(group))
-        },
         # Canonical discriminant analysis: n observations, g groups, p variables
         .cda = function(X, group) {
             n <- nrow(X)
@@ -224,13 +221,18 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             # Variables standardized by their pooled within-group sd: the coefficients of lda() are
             # then the standardized ones, and its absolute tolerance doesn't depend on the units
-            sdW <- sqrt(colSums(private$.centerByGroup(X, group)^2) / (n - g))
+            size <- as.vector(table(group))
+            means <- rowsum(X, group) / size
+            E <- X - means[as.integer(group), , drop = FALSE]
+            covW <- crossprod(E) / (n - g)
+            corW <- stats::cov2cor(covW)
+            sdW <- sqrt(diag(covW))
             m <- colMeans(X)
             Z <- scale(X, center = m, scale = sdW)
 
             # Same criterion as lda(), which only warns and drops the null directions: the
             # coefficients would not be unique
-            sv <- svd(private$.centerByGroup(Z, group) / sqrt(n - g), nu = 0, nv = 0)$d
+            sv <- svd(sweep(E, 2, sdW, "/") / sqrt(n - g), nu = 0, nv = 0)$d
             if (min(sv) <= 1e-4)
                 vijErrorMessage(self, .("The variables are collinear within groups: at least one of them is a linear combination of the others and must be removed."))
 
@@ -242,7 +244,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             stdCoef <- unname(fit$scaling)
             nFun <- ncol(stdCoef)
-            centroids <- rowsum(Z %*% stdCoef, group) / as.vector(table(group))
+            scores <- Z %*% stdCoef
+            centroids <- rowsum(scores, group) / size
 
             # Signs are arbitrary in the computation: on each function, the group farthest from the
             # origin is positive (the first one when tied, e.g. two groups of the same size)
@@ -251,7 +254,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             })
             stdCoef <- sweep(stdCoef, 2, flip, "*")
             centroids <- sweep(centroids, 2, flip, "*")
-            scores <- Z %*% stdCoef
+            scores <- sweep(scores, 2, flip, "*")
 
             rawCoef <- stdCoef / sdW
             rawCoef <- rbind(rawCoef, -colSums(m * rawCoef))
@@ -261,27 +264,28 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             list(
                 n = n, p = p, g = g, nFun = nFun,
                 center = m, sdW = sdW,
+                size = size, means = means, covW = covW, corW = corW,
+                logDetCorW = 2 * sum(log(sv)),                              # log-determinant of corW
                 eigenvalues = eigenvalues,
                 eta2 = eigenvalues / (1 + eigenvalues),                     # eigenvalues of T^-1 B
                 stdCoef = stdCoef,
                 rawCoef = rawCoef,                                          # last row: constant
                 totalCor = stats::cor(X, scores),
-                withinCor = stats::cor(private$.centerByGroup(X, group), private$.centerByGroup(scores, group)),
+                withinCor = corW %*% stdCoef,                               # within-group score variance = 1
                 centroids = centroids,
                 scores = scores
             )
         },
         # Box's M test of equality of the group covariance matrices, with the F approximation.
         # Only $singular (names of the groups) when a group covariance matrix is singular
-        .boxTest = function(X, group) {
-            n <- nrow(X)
-            p <- ncol(X)
-            g <- nlevels(group)
-            df <- as.vector(table(group)) - 1
+        .boxTest = function(X, group, res) {
+            n <- res$n
+            p <- res$p
+            g <- res$g
+            df <- res$size - 1
 
             # Same units and same criterion as in .cda(). M doesn't depend on the units
-            E <- private$.centerByGroup(X, group)
-            E <- sweep(E, 2, sqrt(colSums(E^2) / (n - g)), "/")
+            E <- sweep(X - res$means[as.integer(group), , drop = FALSE], 2, res$sdW, "/")
             singular <- rep(TRUE, g)
             logDet <- rep(NA_real_, g)
             for (j in which(df >= p)) {
@@ -292,8 +296,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (any(singular))
                 return(list(singular = levels(group)[singular]))
 
-            logDetPooled <- 2 * sum(log(svd(E / sqrt(n - g), nu = 0, nv = 0)$d))
-            M <- (n - g) * logDetPooled - sum(df * logDet)
+            M <- (n - g) * res$logDetCorW - sum(df * logDet)
 
             c1 <- (sum(1 / df) - 1 / (n - g)) * (2 * p^2 + 3 * p - 1) / (6 * (p + 1) * (g - 1))
             c2 <- (sum(1 / df^2) - 1 / (n - g)^2) * (p - 1) * (p + 2) / (6 * (g - 1))
@@ -329,12 +332,11 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
         #### Classification ####
 
-        .prior = function(group) {
-            g <- nlevels(group)
+        .prior = function(res) {
             if (self$options$prior == "proportional")
-                as.vector(table(group)) / length(group)
+                res$size / res$n
             else
-                rep(1 / g, g)
+                rep(1 / res$g, res$g)
         },
         # Posterior probabilities from the squared Mahalanobis distances (one column per group)
         .posterior = function(dist2, prior) {
@@ -344,25 +346,19 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             dens / rowSums(dens)
         },
         # Squared Mahalanobis distances between the observations and the centroids (one column per
-        # group), on the functions: the within-group covariance matrix of the scores is the identity
+        # group), on the functions: the within-group covariance matrix of the scores is the identity.
+        # The group means only differ on the functions: same posteriors as with the original variables
         .distances = function(res, scores = res$scores) {
             dist2 <- vapply(seq_len(res$g), function(j) rowSums(sweep(scores, 2, res$centroids[j, ])^2),
                             FUN.VALUE = numeric(nrow(scores)))
             matrix(dist2, ncol = res$g)
         },
-        # The group means only differ on the functions: same posteriors as with the original variables
-        .classify = function(res, prior) {
-            private$.posterior(private$.distances(res), prior)
-        },
         # Classification functions (called Fisher's by SPSS): one column per group, in the units of the
         # variables. Last row: constant, including the prior probability
-        .classFunctions = function(X, group, prior) {
-            means <- rowsum(X, group) / as.vector(table(group))
+        .classFunctions = function(res, prior) {
             # solve() on the correlation matrix: its tolerance would otherwise depend on the units
-            S <- private$.pooledCov(X, group)
-            sdW <- sqrt(diag(S))
-            coef <- solve(S / outer(sdW, sdW), t(means) / sdW) / sdW
-            rbind(coef, log(prior) - colSums(t(means) * coef) / 2)
+            coef <- solve(res$corW, t(res$means) / res$sdW) / res$sdW
+            rbind(coef, log(prior) - colSums(t(res$means) * coef) / 2)
         },
         # Leave-one-out: each observation is classified with the means and the within-group covariance
         # matrix of the others (closed form), the prior probabilities being unchanged. NA when it is
@@ -372,8 +368,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             g <- res$g
             Z <- scale(X, center = res$center, scale = res$sdW)
             # Within-group covariance matrix = identity, on all the dimensions
-            U <- t(backsolve(chol(private$.pooledCov(Z, group)), t(Z), transpose = TRUE))
-            size <- as.vector(table(group))
+            U <- t(backsolve(chol(res$corW), t(Z), transpose = TRUE))
+            size <- res$size
             means <- rowsum(U, group) / size
             k <- as.integer(group)
 
@@ -429,7 +425,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             setSize(self$results$plots$densPlot, max(400, 270 * nCol), 260 * ceiling(nFun / nCol),
                     if (legendBelow) 50 else 150, if (legendBelow) 150 else 100)
         },
-        # extra: observations without a group (same columns as the variables)
+        # extra: scores of the observations without a group
         .preparePlots = function(res, group, extra, prior) {
             # Same state for the histograms and the densities
             k <- seq_len(private$.plotNFun(res$nFun))
@@ -468,7 +464,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             scores <- res$scores[, axes, drop = FALSE]
             if (nrow(extra) > 0)
-                scores <- rbind(private$.project(res, extra)[, axes, drop = FALSE], scores)
+                scores <- rbind(extra[, axes, drop = FALSE], scores)
             if (self$options$showRegions && res$nFun > 2)
                 vijWarningMessage(self, .("The classification regions of the observation plot only take into account the two displayed functions, whereas the classification uses all of them."))
             self$results$plots$obsPlot$setState(list(
@@ -978,10 +974,10 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             }
         },
         # One-way ANOVA of each variable
-        .fillGroupMeansTable = function(table, X, group) {
-            df1 <- nlevels(group) - 1
-            df2 <- nrow(X) - nlevels(group)
-            ssw <- colSums(private$.centerByGroup(X, group)^2)
+        .fillGroupMeansTable = function(table, X, res) {
+            df1 <- res$g - 1
+            df2 <- res$n - res$g
+            ssw <- diag(res$covW) * df2
             sst <- colSums(scale(X, scale = FALSE)^2)
             Fval <- ((sst - ssw) / df1) / (ssw / df2)
             for (i in seq_len(ncol(X)))
@@ -998,19 +994,19 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table$setRow(rowNo = i, values = stats::setNames(values, paste0("var:", seq_len(ncol(M)))))
             }
         },
-        .fillCovTable = function(table, X, group) {
-            private$.fillMatrices(table, list(private$.pooledCov(X, group), stats::cov(X)))
+        .fillCovTable = function(table, X, res) {
+            private$.fillMatrices(table, list(res$covW, stats::cov(X)))
             table$setNote("df", jmvcore::format(
                 .("Degrees of freedom: {pooled} for the pooled within-group matrix, {total} for the total matrix"),
-                pooled = nrow(X) - nlevels(group), total = nrow(X) - 1))
+                pooled = res$n - res$g, total = res$n - 1))
         },
         .fillGroupCovTable = function(table, X, group) {
             # A group of one observation has no covariance (NA)
             covs <- lapply(split(seq_len(nrow(X)), group), function(i) stats::cov(X[i, , drop = FALSE]))
             private$.fillMatrices(table, unname(covs))
         },
-        .fillBoxTable = function(table, X, group) {
-            box <- private$.boxTest(X, group)
+        .fillBoxTable = function(table, X, group, res) {
+            box <- private$.boxTest(X, group, res)
             if (is.null(box$singular)) {
                 table$setRow(rowNo = 1, values = box)
             } else {
@@ -1032,8 +1028,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             for (i in seq_len(res$nFun))
                 table$setRow(rowNo = i, values = lapply(wilks, function(x) x[i]))
         },
-        .fillPriorTable = function(table, group, prior) {
-            size <- as.vector(base::table(group))
+        .fillPriorTable = function(table, size, prior) {
             for (i in seq_along(prior))
                 table$setRow(rowNo = i, values = list(n = size[i], prior = prior[i]))
         },
@@ -1042,10 +1037,10 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 table$setRow(rowNo = i, values = stats::setNames(as.list(unname(coef[i, ])), paste0("coef:", groupIds)))
             table$setNote("fisher", .("Fisher's linear discriminant functions. The constant includes the logarithm of the prior probability."))
         },
-        # posterior: one row per observation (NA: not classified), one column per group
-        .fillConfusionTable = function(table, group, posterior, groupIds) {
-            ok <- !is.na(posterior[, 1])
-            predicted <- factor(max.col(posterior[ok, , drop = FALSE], ties.method = "first"), levels = seq_len(nlevels(group)))
+        # predicted: group index for each observation (NA: not classified)
+        .fillConfusionTable = function(table, group, predicted, groupIds) {
+            ok <- !is.na(predicted)
+            predicted <- factor(predicted[ok], levels = seq_len(nlevels(group)))
             counts <- unclass(base::table(group[ok], predicted))
             correct <- c(diag(counts), sum(diag(counts)))
             counts <- rbind(counts, colSums(counts))
@@ -1067,7 +1062,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             list(predicted = predicted, dist2 = d, p = stats::pchisq(d, nFun, lower.tail = FALSE))
         },
         # Columns added to the data. obs: row names, one row per complete observation
-        .saveOutputs = function(obs, scores, posterior, dist2, groups, groupIds) {
+        .saveOutputs = function(obs, scores, posterior, typicality, groups, groupIds) {
             save <- function(name, keys, titles, description, columns, measureType = "continuous") {
                 output <- self$results[[name]]
                 if (!self$options[[name]] || !output$isNotFilled())
@@ -1081,7 +1076,6 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             }
             toList <- function(M) lapply(seq_len(ncol(M)), function(j) unname(M[, j]))
 
-            typicality <- private$.typicality(posterior, dist2, ncol(scores))
             if (self$options$prior == "proportional")
                 description <- .("Canonical Discriminant Analysis (prior probabilities proportional to group sizes)")
             else
@@ -1097,9 +1091,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                  description, toList(posterior))
             save("distanceOV", 1:2, c("D²", "P(>D²)"), description, list(typicality$dist2, typicality$p))
         },
-        # obs: row names, group: actual groups (NA: none), posterior and dist2: one column per group
-        .fillObservationTable = function(table, obs, group, posterior, dist2, nFun, groupIds) {
-            typicality <- private$.typicality(posterior, dist2, nFun)
+        # obs: row names, group: actual groups (NA: none), posterior: one column per group
+        .fillObservationTable = function(table, obs, group, posterior, typicality, nFun, groupIds) {
             predicted <- typicality$predicted
             wrong <- !is.na(group) & predicted != as.integer(group)
 
