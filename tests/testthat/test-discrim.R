@@ -414,3 +414,30 @@ test_that("discrim: wrong axes are rejected before any table is filled", {
     a <- analysis(xaxis = 1, yaxis = 3, showObsPlot = FALSE)
     expect_no_error(a$run())
 })
+
+test_that("hidden tables are left empty, and each table is the same alone or with the others", {
+    flags <- c("showCases", "showGroupStats", "showGroupMeansTest", "showCorrelations", "showCovariances",
+               "showGroupCovariances", "showBoxTest", "showEigenvalues", "showWilks", "showStdCoef",
+               "showRawCoef", "showTotalCor", "showCentroids", "showClassFun", "showConfusion",
+               "showCrossVal", "showObservations")
+    tables <- function(on) {
+        args <- as.list(stats::setNames(flags %in% on, flags))
+        options <- do.call(discrimOptions$new, c(list(vars = names(iris)[1:4], groupVar = "Species"), args))
+        analysis <- discrimClass$new(options = options, data = iris)
+        analysis$init()
+        analysis$run()
+        r <- analysis$results
+        items <- c(list(r$casesTable), r$descriptives$items, r$matrices$items, r$functions$items, r$classification$items)
+        stats::setNames(items, vapply(items, function(item) item$name, ""))
+    }
+    all <- tables(flags)
+    expect_true(all(vapply(all, function(table) table$visible && table$rowCount > 0, NA)))
+    for (flag in flags) {
+        for (table in tables(flag)) {
+            if (table$visible)
+                expect_equal(table$asDF, all[[table$name]]$asDF, info = paste(flag, table$name))
+            else if (table$name != "boxTable")      # its only row is declared in discrim.r.yaml
+                expect_equal(table$rowCount, 0, info = paste(flag, table$name))
+        }
+    }
+})
