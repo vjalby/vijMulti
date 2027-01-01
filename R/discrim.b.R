@@ -32,7 +32,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
 
             #### Prepare data ####
 
-            data <- jmvcore::select(self$data, c(vars, groupVar))
+            data <- self$data
             for (aVar in vars)
                 data[[aVar]] <- jmvcore::toNumeric(data[[aVar]])
             data[[groupVar]] <- droplevels(as.factor(data[[groupVar]]))

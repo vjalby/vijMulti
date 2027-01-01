@@ -44,7 +44,7 @@ principalClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 vijErrorMessage(self, .("The number of dimensions cannot be greater than the number of variables."))
 
             #### Prepare data ####
-            data <- jmvcore::select(self$data, c(self$options$vars, self$options$labelVar, self$options$groupVar))
+            data <- self$data
             # Be sure data is numeric (for ordinal data)
             for (aVar in self$options$vars) {
                 data[[aVar]] <- jmvcore::toNumeric(data[[aVar]])
