@@ -126,7 +126,7 @@ test_that("discrim: classification (SPSS)", {
     expect_false("wrong" %in% names(r$classification$obsTable$notes))
     expect_rounded(wrong$dist2[2], 9.459)
     expect_rounded(wrong$p, c(.138, .009, .181, .121))
-    expect_rounded(c(wrong$`post:2`[1:2], wrong$`post:1`[3:4]), c(.719, .652, .780, .650))
+    expect_rounded(c(wrong$`post:Chinstrap`[1:2], wrong$`post:Adelie`[3:4]), c(.719, .652, .780, .650))
 })
 
 test_that("discrim: misclassified observations are marked in the full observation table", {
@@ -291,13 +291,62 @@ test_that("discrim: single function, the regions agree with the classification",
     }
 })
 
+test_that("discrim: unusual names of groups and variables", {
+    # The columns of the tables are named after them
+    tables <- function(names, lost) {
+        data <- testData[c("bill_len", "bill_dep", "body_mass", "species")]
+        names(data)[1:3] <- names
+        levels(data$species) <- names
+        if (lost)
+            data[[1]][data$species == names[2]] <- NA
+        r <- run_discrim(data, names, showCorrelations = TRUE, showClassFun = TRUE, showConfusion = TRUE,
+                         showObservations = TRUE)
+        list(columns(r$matrices$corMatTable, "var:"), columns(r$classification$classFunTable, "coef:"),
+             columns(r$classification$confusionTable, "pred:"), columns(r$classification$obsTable, "post:"))
+    }
+    for (lost in c(FALSE, TRUE)) {
+        expected <- tables(c("x1", "x2", "x3"), lost)
+        expect_equal(vapply(expected, ncol, 1L), if (lost) c(3, 2, 2, 2) else c(3, 3, 3, 3))
+        expect_equal(tables(c("\u65e5\u672c\u8a9e", "-+%/;:", " a, b.c "), lost), expected)
+        expect_equal(tables(c("Total", "\"q\" \\ `t`", "$x[1]"), lost), expected)
+    }
+})
+
 test_that("discrim: a group without complete observations is ignored", {
     lostData <- testData
     lostData$bill_len[lostData$species == "Chinstrap"] <- NA
     r <- run_discrim(lostData, showClassFun = TRUE)
     expect_match(notices(r), "ignored: Chinstrap", all = FALSE)
     expect_equal(r$classification$priorTable$asDF$prior, c(.5, .5))
-    expect_equal(names(r$classification$classFunTable$asDF), c("var", "coef:1", "coef:3"))
+    expect_equal(names(r$classification$classFunTable$asDF), c("var", "coef:Adelie", "coef:Gentoo"))
+})
+
+test_that("discrim: blocks of rows marked as in jmv::conttables", {
+    marks <- function(table) vapply(seq_len(table$rowCount), function(row) table$getCell(rowNo = row, col = 1)$format, 1)
+    begin <- jmvcore::Cell.BEGIN_GROUP
+    end <- jmvcore::Cell.END_GROUP
+    both <- jmvcore::Cell.BEGIN_END_GROUP
+    lostData <- testData
+    lostData$bill_len[lostData$species == "Chinstrap"] <- NA
+    for (nGroups in 3:2) {  # the rows are created again when a group is ignored
+        r <- run_discrim(if (nGroups == 3) testData else lostData, showGroupStats = TRUE, showCorrelations = TRUE,
+                         showCovariances = TRUE, showGroupCovariances = TRUE, showConfusion = TRUE, showCrossVal = TRUE)
+        # One block per variable, matrix or group: opened on its first row, closed on its last
+        expect_equal(marks(r$descriptives$groupStatsTable), rep(c(begin, rep(0, nGroups - 1), end), 4))
+        expect_equal(marks(r$matrices$corMatTable), rep(c(begin, 0, 0, end), 2))
+        expect_equal(marks(r$matrices$covTable), rep(c(begin, 0, 0, end), 2))
+        expect_equal(marks(r$matrices$groupCovTable), rep(c(begin, 0, 0, end), nGroups))
+        # A single block: only the total is marked
+        expect_equal(marks(r$classification$confusionTable), c(rep(0, nGroups), both))
+        expect_equal(marks(r$classification$crossValTable), c(rep(0, nGroups), both))
+        expect_equal(marks(r$functions$centroidsTable), rep(0, nGroups))
+    }
+    # Two variables with the same description are still two blocks
+    sameData <- testData
+    attr(sameData$bill_len, "jmv-desc") <- attr(sameData$bill_dep, "jmv-desc") <- "Bill"
+    r <- run_discrim(sameData, penguinVars[1:2], showGroupStats = TRUE, descAsVarName = TRUE)
+    expect_equal(r$descriptives$groupStatsTable$asDF$var, rep("Bill", 8))
+    expect_equal(marks(r$descriptives$groupStatsTable), rep(c(begin, 0, 0, end), 2))
 })
 
 test_that("discrim: fewer functions than expected (aligned centroids)", {

@@ -194,6 +194,9 @@ Settled choices (2026-12), don't reopen without a new argument:
   rows; survey weights would also distort the tests.
 - No normality test, and no mention of MANCOVA's in the help page: it ignores the groups and rejects far too
   often (45 % at the 5 % level for one normal group of 50 on 4 variables, simulated).
+- A group without any complete observation is ignored with a warning, not rejected (2027-01-01; SPSS, Stata, JASP
+  and snowCluster ignore it silently). Table columns are named after the groups and variables (`pred:Gentoo`), not
+  numbered, so that a missing group shifts nothing; rows are numbered ("Total" could also be the name of a group).
 - Left out: QDA, stepwise selection, train/test split.
 
 Idea for later: Q-Q plot of the Mahalanobis distance of each observation to its own group.
