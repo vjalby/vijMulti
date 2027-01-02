@@ -232,7 +232,7 @@ test_that("discrim: saved columns", {
     active <- !is.na(group)
     p <- discrim_private(data = missData)
     res <- p$.cda(X[active, , drop = FALSE], group[active])
-    expect_equal(unname(do.call(cbind, saved("scoresOV")$.values)), unname(p$.project(res, X)))
+    expect_equal(unname(do.call(cbind, saved("scoresOV")$.values)), unname(p$.scores(res, X)))
     fit <- MASS::lda(X[active, , drop = FALSE], group[active])
     expected <- predict(fit, X, prior = rep(1 / nlevels(group), nlevels(group)))$posterior
     expect_equal(unname(do.call(cbind, saved("posteriorOV")$.values)), unname(expected))
@@ -359,6 +359,15 @@ test_that("discrim: fewer functions than expected (aligned centroids)", {
     expect_equal(names(visible)[visible], c("var", "fun:1"))
 })
 
+test_that("discrim: no function is lost when a group is very far from the others", {
+    base <- data.frame(x = c(1, 1, -1, -1), y = c(1, -1, 1, -1))
+    data <- rbind(base, base + rep(c(0, 1), each = 4), base + rep(c(1e4, 0.5), each = 4))
+    data$group <- factor(rep(c("a", "b", "c"), each = 4))
+    r <- run_discrim(data, c("x", "y"), "group", showObsPlot = FALSE, showVarPlot = FALSE)
+    # Second function: y only, between SS = 4 * (0.5^2 + 0.5^2), within SS = 12
+    expect_equal(r$functions$eigenTable$asDF$eigenvalue[2], 2 / 12)
+})
+
 test_that("discrim: group of a single observation", {
     complete <- testData[complete.cases(testData[penguinVars]), ]
     single <- complete[c(1:50, 152:153, which(complete$species == "Chinstrap")[1:50]), ]
@@ -369,6 +378,54 @@ test_that("discrim: group of a single observation", {
     expect_equal(r$classification$crossValTable$asDF$n[4], 100)
     expect_equal(names(r$classification$crossValTable$notes), c("method", "excluded"))
     expect_true(is.na(r$matrices$boxTable$asDF$M))
+})
+
+test_that("discrim: Box's M test, second F approximation (c2 < c1^2)", {
+    # Always used with a single variable. Groups with the given variances
+    box <- function(n, variances) {
+        z <- as.vector(scale(seq_len(n)^2))
+        data <- data.frame(x = as.vector(outer(z, sqrt(variances)) + rep(seq_along(variances), each = n)),
+                           group = factor(rep(seq_along(variances), each = n)))
+        list(data = data, table = run_discrim(data, "x", "group", showBoxTest = TRUE)$matrices$boxTable$asDF)
+    }
+    # Reference: statsmodels (test_cov_oneway, pull request 11771)
+    three <- box(8, c(0.3, 0.25, 3.1))$table
+    expect_rounded(three$F, 6.8171, 4)
+    expect_rounded(three$p, 0.001147, 6)
+    # Two groups of the same size: close to the exact F test of two variances
+    two <- box(5, c(1, 10))
+    expect_equal(two$table$p, var.test(x ~ group, two$data)$p.value, tolerance = 0.01)
+})
+
+test_that("discrim: Box's M with a very small variance in one group", {
+    # Not a singularity (e.g. a concentration, close to 0 in one group and very large in another)
+    smallData <- testData[complete.cases(testData[penguinVars]), ]
+    adelie <- smallData$species == "Adelie"
+    smallData$bill_len[adelie] <- 30 + smallData$bill_len[adelie] * 1e-6
+    r <- run_discrim(smallData, showBoxTest = TRUE)
+    X <- as.matrix(smallData[penguinVars])
+    df <- as.vector(table(smallData$species)) - 1
+    logDet <- function(S) as.vector(determinant(S)$modulus)
+    covs <- lapply(levels(smallData$species), function(g) cov(X[smallData$species == g, ]))
+    pooled <- Reduce(`+`, Map(`*`, covs, df)) / sum(df)
+    expect_equal(r$matrices$boxTable$asDF$M, sum(df) * logDet(pooled) - sum(df * sapply(covs, logDet)), tolerance = 1e-6)
+})
+
+test_that("discrim: Box's M with a singular covariance matrix in one group", {
+    singularNote <- function(data) {
+        table <- run_discrim(data, showBoxTest = TRUE)$matrices$boxTable
+        expect_true(is.na(table$asDF$M))
+        table$notes$singular$note
+    }
+    adelie <- which(testData$species == "Adelie")
+    # Constant variable: its computed standard deviation is 6e-17, not 0
+    constData <- testData
+    constData$bill_len[adelie] <- 0.1
+    expect_match(singularNote(constData), "group(s): Adelie.", fixed = TRUE)
+    # Collinear variables in this group only
+    colData <- testData
+    colData$bill_len[adelie] <- 2 * colData$bill_dep[adelie]
+    expect_match(singularNote(colData), "group(s): Adelie.", fixed = TRUE)
 })
 
 test_that("discrim: collinear and nearly collinear variables", {

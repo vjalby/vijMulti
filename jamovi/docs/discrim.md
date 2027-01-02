@@ -127,6 +127,10 @@ groups. It is very sensitive to large samples and to non-normal variables: do
 not give up the analysis on this test alone. Compare the **Group covariances**
 and the size of the ellipses, and check the classification.
 
+The test uses the F approximation, as in SPSS. The MANCOVA of jamovi uses the
+chi-square approximation: its statistic differs, but the p-values are usually
+close.
+
 ### Eigenvalues and Wilks' Lambda
 
 - **Eigenvalue** — the ratio of between-group to within-group variation along

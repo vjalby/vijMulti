@@ -186,6 +186,8 @@ Computation (`.cda()`):
 Settled choices (2026-12), don't reopen without a new argument:
 
 - Equal priors by default (as SPSS, SAS, Stata). Total correlations by default, and in the circle.
+- Posteriors and leave-one-out are computed here, not by MASS (2027-01-02): `predict()` shifts the scores with
+  the priors and doesn't return the distances; `lda(CV = TRUE)` gives NaN for a very remote observation.
 - Rao's F, not Bartlett's χ². No "exact/approximate" mention under Wilks' Lambda.
 - "% of Variance" is SPSS's term: a share of the between-group separation, explained in the help page.
 - No W/B/T table, no biplot, no point labels, no density curve on the histograms.
@@ -271,7 +273,9 @@ multiplied by 1e-18). Otherwise leave the code alone.
 Current thresholds, all deliberate:
 
 - Null axes: PCA `sdev > sqrt(eps) * sdev[1]`, CA `sv > sqrt(eps)`, MCA
-  `lambdaI > sqrt(eps) * lambdaI[1]`. Conservative on purpose — refusing a real but negligible
+  `lambdaI > sqrt(eps) * lambdaI[1]`, CDA `tol = sqrt(eps)` in `MASS::lda()` (relative to the first singular
+  value; its default, 1e-4, lost a useful function when a group was very far from the others: 2027-01-01).
+  Conservative on purpose — refusing a real but negligible
   axis only costs a message, whereas accepting a noise axis gives arbitrary standard scores (the
   bug fixed in `fa5f4e5`). Don't lower them to `100 * eps`.
 - PCA correlation matrix: *singular* = `solve()` fails (one diagnosis in `.run()`, shared by the
