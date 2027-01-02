@@ -120,7 +120,8 @@ P(>D²)).
 ### Matrices
 
 The **pooled within-group** matrix measures how the variables vary together
-inside the groups; the **total** matrix ignores the groups.
+inside the groups; the **total** matrix uses all the observations with a
+group, taken together.
 
 A significant **Box's M Test** says that the covariances differ between the
 groups. It is very sensitive to large samples and to non-normal variables: do

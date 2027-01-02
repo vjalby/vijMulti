@@ -490,16 +490,17 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
             if (!self$options$showObsPlot)
                 return()
 
+            # The observations without a group come last, to be drawn over the others
             scores <- res$scores[, axes, drop = FALSE]
             if (nrow(extra) > 0)
-                scores <- rbind(extra[, axes, drop = FALSE], scores)
+                scores <- rbind(scores, extra[, axes, drop = FALSE])
             if (self$options$showRegions && res$nFun > 2)
                 vijWarningMessage(self, .("The classification regions of the observation plot only take into account the two displayed functions, whereas the classification uses all of them."))
             self$results$plots$obsPlot$setState(list(
                 centroids = if (single) cbind(unname(res$centroids[, 1]), 0) else unname(res$centroids[, axes]),
                 prior = prior,
                 obsData = data.frame(x = unname(scores[, 1]), y = if (single) 0 else unname(scores[, 2]),
-                                     group = factor(c(rep(NA, nrow(extra)), as.character(group)), levels = levels(group))),
+                                     group = factor(c(as.character(group), rep(NA, nrow(extra))), levels = levels(group))),
                 groupVarName = vijGetVarName(self, self$options$groupVar),
                 axisPerc = axisPerc,
                 single = single
@@ -632,21 +633,24 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                                                      alpha = alpha, linewidth = 0.7, show.legend = FALSE)
             }
 
-            plot <- plot + ggplot2::geom_point(ggplot2::aes(colour = group), size = 2, alpha = 0.8)
+            # Shape 16: no outline, which would look darker than the transparent disc.
+            # The observations without a group are opaque, to stand out
+            alpha <- ifelse(is.na(obsData$group), 1, 0.6)
+            plot <- plot + ggplot2::geom_point(ggplot2::aes(colour = group), shape = 16, size = 2.5, alpha = alpha)
 
             if (self$options$showObsCentroids) {
                 centroids <- do.call(rbind, unname(lapply(byGroup, function(d) {
                     data.frame(x = mean(d$x), y = mean(d$y), group = d$group[1])
                 })))
-                plot <- plot + ggplot2::geom_point(data = centroids, ggplot2::aes(fill = group), shape = 23, size = 5,
-                                                   colour = "black", stroke = 0.9, show.legend = FALSE)
+                plot <- plot + ggplot2::geom_point(data = centroids, ggplot2::aes(fill = group), shape = 23, size = 4,
+                                                   colour = "black", stroke = 0.5, show.legend = FALSE)
             }
 
             # Theme and colors (drop = FALSE: same colors with or without an ellipse)
             plot <- plot + ggtheme +
                 vijColorScale(self$options$colorPalette, "colour", theme, drop = FALSE, labels = vijLabelNA(self)) +
                 vijColorScale(self$options$colorPalette, "fill", theme, drop = FALSE) +
-                ggplot2::guides(colour = ggplot2::guide_legend(override.aes = list(size = 3, alpha = 1)))
+                ggplot2::guides(colour = ggplot2::guide_legend(override.aes = list(size = 3.5, alpha = 1)))
 
             # Same unit on both axes (within-group sd)
             if (self$options$showRegions)
@@ -694,7 +698,7 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                                                      colour = "grey35", linewidth = 0.4)
             }
             plot <- plot + ggplot2::geom_vline(xintercept = 0, linetype = 2) +
-                ggplot2::geom_point(ggplot2::aes(colour = group), size = 2, alpha = 0.6,
+                ggplot2::geom_point(ggplot2::aes(colour = group), shape = 16, size = 2.5, alpha = 0.6,
                                     position = ggplot2::position_jitter(width = 0, height = 0.25, seed = 123))
             if (!is.null(intervals))
                 plot <- plot + ggplot2::geom_segment(data = intervals, ggplot2::aes(xend = xend, yend = y, colour = group),
@@ -704,8 +708,8 @@ discrimClass <- if (requireNamespace('jmvcore', quietly=TRUE)) R6::R6Class(
                 centroids <- do.call(rbind, unname(lapply(byGroup, function(d) {
                     data.frame(x = mean(d$x), y = d$y[1], group = d$group[1])
                 })))
-                plot <- plot + ggplot2::geom_point(data = centroids, ggplot2::aes(fill = group), shape = 23, size = 5,
-                                                   colour = "black", stroke = 0.9)
+                plot <- plot + ggplot2::geom_point(data = centroids, ggplot2::aes(fill = group), shape = 23, size = 4,
+                                                   colour = "black", stroke = 0.5)
             }
 
             # Theme and colors. No legend: the groups are named on the Y-axis
